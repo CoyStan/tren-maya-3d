@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tren Maya 3D · Cronología satelital y reconstrucción, 2018 a 2026</title>
+<meta name="description" content="Mapa 3D documental del Tren Maya: ocho años de imagen satelital, etapas de obra por tramo, estaciones y puentes en 3D, y cifras de cobertura arbórea con su fuente.">
+<meta name="theme-color" content="#faf6ec">
+<meta property="og:title" content="Tren Maya 3D"><meta property="og:description" content="Cronología satelital y reconstrucción 3D, 2018 a 2026."><meta property="og:type" content="website"><meta property="og:image" content="./social.jpg">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<div id="map" aria-label="Mapa 3D del Tren Maya"></div>
+<div id="before" hidden></div>
+<div id="swipe" role="slider" tabindex="0" aria-label="Divisor antes y después" aria-valuemin="0" aria-valuemax="100" hidden><span></span></div>
+<header id="top"></header>
+<section id="intro" hidden></section>
+<div id="compare" hidden></div>
+<div id="chase" hidden></div>
+<section id="story" aria-live="polite" hidden></section>
+<aside id="layers"></aside>
+<aside id="sheet" hidden></aside>
+<section id="timeline"></section>
+<div id="tip" role="tooltip" hidden></div>
+<div id="fail">No se pudo cargar el mapa. Revisa tu conexión y que el navegador permita WebGL 2.<br>The map could not load. Check your connection and that WebGL 2 is enabled.</div>
+<noscript>Este mapa necesita JavaScript.</noscript>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>

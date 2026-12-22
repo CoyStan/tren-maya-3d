@@ -1,0 +1,466 @@
+{
+ "source": "Copernicus Sentinel-2 L2A (ESA), catálogo STAC Earth Search de Element84 en AWS Open Data",
+ "frameMeters": 6000,
+ "method": "NDVI mediano a 20 m o menos del eje contra una franja de referencia de 500 a 1000 m",
+ "sites": [
+  {
+   "id": "t5s-selva",
+   "es": "Tramo 5 Sur, selva entre Akumal y Tulum",
+   "en": "Section 5 South, forest between Akumal and Tulum",
+   "tramo": 5,
+   "center": [
+    -87.334,
+    20.405
+   ],
+   "scenes": [
+    {
+     "tag": "before",
+     "date": "2019-12-03",
+     "id": "S2B_16QDH_20191203_1_L2A",
+     "cloudInFrame": 0.0,
+     "ndviCorridor": 0.957,
+     "ndviReference": 0.952,
+     "image": "evidence/t5s-selva-before.webp",
+     "item": "https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2B_16QDH_20191203_1_L2A",
+     "cog": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/16/Q/DH/2019/12/S2B_16QDH_20191203_1_L2A/TCI.tif"
+    },
+    {
+     "tag": "during",
+     "date": "2023-05-01",
+     "id": "S2A_16QDH_20230501_0_L2A",
+     "cloudInFrame": 0.1,
+     "ndviCorridor": 0.126,
+     "ndviReference": 0.762,
+     "image": "evidence/t5s-selva-during.webp",
+     "item": "https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2A_16QDH_20230501_0_L2A",
+     "cog": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/16/Q/DH/2023/5/S2A_16QDH_20230501_0_L2A/TCI.tif"
+    },
+    {
+     "tag": "after",
+     "date": "2026-01-30",
+     "id": "S2B_16QDH_20260130_0_L2A",
+     "cloudInFrame": 0.0,
+     "ndviCorridor": 0.142,
+     "ndviReference": 0.898,
+     "image": "evidence/t5s-selva-after.webp",
+     "item": "https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2B_16QDH_20260130_0_L2A",
+     "cog": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/16/Q/DH/2026/1/S2B_16QDH_20260130_0_L2A/TCI.tif"
+    }
+   ],
+   "bbox": [
+    -87.36269,
+    20.37783,
+    -87.3053,
+    20.43216
+   ]
+  },
+  {
+   "id": "tulum-aeropuerto",
+   "es": "Estación y aeropuerto de Tulum",
+   "en": "Tulum Airport and station",
+   "tramo": 6,
+   "center": [
+    -87.655,
+    20.165
+   ],
+   "scenes": [
+    {
+     "tag": "before",
+     "date": "2019-12-03",
+     "id": "S2B_16QDH_20191203_1_L2A",
+     "cloudInFrame": 0.0,
+     "ndviCorridor": 0.943,
+     "ndviReference": 0.941,
+     "image": "evidence/tulum-aeropuerto-before.webp",
+     "item": "https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2B_16QDH_20191203_1_L2A",
+     "cog": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/16/Q/DH/2019/12/S2B_16QDH_20191203_1_L2A/TCI.tif"
+    },
+    {
+     "tag": "during",
+     "date": "2023-02-13",
+     "id": "S2A_16QDH_20230213_0_L2A",
+     "cloudInFrame": 0.0,
+     "ndviCorridor": 0.347,
+     "ndviReference": 0.9,
+     "image": "evidence/tulum-aeropuerto-during.webp",
+     "item": "https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2A_16QDH_20230213_0_L2A",
+     "cog": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/16/Q/DH/2023/2/S2A_16QDH_20230213_0_L2A/TCI.tif"
+    },
+    {
+     "tag": "after",
+     "date": "2026-11-21",
+     "id": "S2C_16QDH_20261121_0_L2A",
+     "cloudInFrame": 0.1,
+     "ndviCorridor": 0.247,
+     "ndviReference": 0.913,
+     "image": "evidence/tulum-aeropuerto-after.webp",
+     "item": "https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2C_16QDH_20261121_0_L2A",
+     "cog": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/16/Q/DH/2026/11/S2C_16QDH_20261121_0_L2A/TCI.tif"
+    }
+   ],
+   "bbox": [
+    -87.68359,
+    20.13778,
+    -87.6264,
+    20.19221
+   ]
+  },
+  {
+   "id": "cancun",
+   "es": "Estación Cancún Aeropuerto",
+   "en": "Cancún Airport station",
+   "tramo": 5,
+   "center": [
+    -86.884,
+    21.022
+   ],
+   "scenes": [
+    {
+     "tag": "before",
+     "date": "2019-12-03",
+     "id": "S2B_16QEJ_20191203_1_L2A",
+     "cloudInFrame": 0.0,
+     "ndviCorridor": 0.899,
+     "ndviReference": 0.915,
+     "image": "evidence/cancun-before.webp",
+     "item": "https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2B_16QEJ_20191203_1_L2A",
+     "cog": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/16/Q/EJ/2019/12/S2B_16QEJ_20191203_1_L2A/TCI.tif"
+    },
+    {
+     "tag": "during",
+     "date": "2022-11-12",
+     "id": "S2A_16QEJ_20221112_0_L2A",
+     "cloudInFrame": 3.9,
+     "ndviCorridor": 0.267,
+     "ndviReference": 0.875,
+     "image": "evidence/cancun-during.webp",
+     "item": "https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2A_16QEJ_20221112_0_L2A",
+     "cog": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/16/Q/EJ/2022/11/S2A_16QEJ_20221112_0_L2A/TCI.tif"
+    },
+    {
+     "tag": "after",
+     "date": "2025-12-26",
+     "id": "S2C_16QEJ_20251226_0_L2A",
+     "cloudInFrame": 0.0,
+     "ndviCorridor": 0.187,
+     "ndviReference": 0.891,
+     "image": "evidence/cancun-after.webp",
+     "item": "https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2C_16QEJ_20251226_0_L2A",
+     "cog": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/16/Q/EJ/2025/12/S2C_16QEJ_20251226_0_L2A/TCI.tif"
+    }
+   ],
+   "bbox": [
+    -86.91289,
+    20.99491,
+    -86.8551,
+    21.04908
+   ]
+  },
+  {
+   "id": "boca-del-cerro",
+   "es": "Puente Boca del Cerro, río Usumacinta",
+   "en": "Boca del Cerro bridge, Usumacinta River",
+   "tramo": 1,
+   "center": [
+    -91.487,
+    17.428
+   ],
+   "scenes": [
+    {
+     "tag": "before",
+     "date": "2019-04-13",
+     "id": "S2B_15QXV_20190413_1_L2A",
+     "cloudInFrame": 0.1,
+     "ndviCorridor": 0.572,
+     "ndviReference": 0.713,
+     "image": "evidence/boca-del-cerro-before.webp",
+     "item": "https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2B_15QXV_20190413_1_L2A",
+     "cog": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/15/Q/XV/2019/4/S2B_15QXV_20190413_1_L2A/TCI.tif"
+    },
+    {
+     "tag": "during",
+     "date": "2023-01-22",
+     "id": "S2B_15QXV_20230122_0_L2A",
+     "cloudInFrame": 0.1,
+     "ndviCorridor": 0.146,
+     "ndviReference": 0.838,
+     "image": "evidence/boca-del-cerro-during.webp",
+     "item": "https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2B_15QXV_20230122_0_L2A",
+     "cog": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/15/Q/XV/2023/1/S2B_15QXV_20230122_0_L2A/TCI.tif"
+    },
+    {
+     "tag": "after",
+     "date": "2026-02-20",
+     "id": "S2C_15QXV_20260220_0_L2A",
+     "cloudInFrame": 0.1,
+     "ndviCorridor": 0.5,
+     "ndviReference": 0.798,
+     "image": "evidence/boca-del-cerro-after.webp",
+     "item": "https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2C_15QXV_20260220_0_L2A",
+     "cog": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/15/Q/XV/2026/2/S2C_15QXV_20260220_0_L2A/TCI.tif"
+    }
+   ],
+   "bbox": [
+    -91.51546,
+    17.4011,
+    -91.45853,
+    17.45489
+   ]
+  },
+  {
+   "id": "palenque",
+   "es": "Estación Palenque",
+   "en": "Palenque station",
+   "tramo": 1,
+   "center": [
+    -91.982,
+    17.533
+   ],
+   "scenes": [
+    {
+     "tag": "before",
+     "date": "2020-02-12",
+     "id": "S2A_15QXV_20200212_0_L2A",
+     "cloudInFrame": 0.1,
+     "ndviCorridor": 0.768,
+     "ndviReference": 0.814,
+     "image": "evidence/palenque-before.webp",
+     "item": "https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2A_15QXV_20200212_0_L2A",
+     "cog": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/15/Q/XV/2020/2/S2A_15QXV_20200212_0_L2A/TCI.tif"
+    },
+    {
+     "tag": "during",
+     "date": "2023-05-12",
+     "id": "S2B_15QXV_20230512_0_L2A",
+     "cloudInFrame": 0.0,
+     "ndviCorridor": 0.153,
+     "ndviReference": 0.605,
+     "image": "evidence/palenque-during.webp",
+     "item": "https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2B_15QXV_20230512_0_L2A",
+     "cog": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/15/Q/XV/2023/5/S2B_15QXV_20230512_0_L2A/TCI.tif"
+    },
+    {
+     "tag": "after",
+     "date": "2026-02-20",
+     "id": "S2C_15QXV_20260220_0_L2A",
+     "cloudInFrame": 0.0,
+     "ndviCorridor": 0.354,
+     "ndviReference": 0.771,
+     "image": "evidence/palenque-after.webp",
+     "item": "https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2C_15QXV_20260220_0_L2A",
+     "cog": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/15/Q/XV/2026/2/S2C_15QXV_20260220_0_L2A/TCI.tif"
+    }
+   ],
+   "bbox": [
+    -92.01041,
+    17.50603,
+    -91.95358,
+    17.55997
+   ]
+  },
+  {
+   "id": "xpujil",
+   "es": "Xpujil, carretera federal 186",
+   "en": "Xpujil, Federal Highway 186",
+   "tramo": 7,
+   "center": [
+    -89.405,
+    18.52
+   ],
+   "scenes": [
+    {
+     "tag": "before",
+     "date": "2020-02-24",
+     "id": "S2B_15QZA_20200224_1_L2A",
+     "cloudInFrame": 0.2,
+     "ndviCorridor": 0.855,
+     "ndviReference": 0.863,
+     "image": "evidence/xpujil-before.webp",
+     "item": "https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2B_15QZA_20200224_1_L2A",
+     "cog": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/15/Q/ZA/2020/2/S2B_15QZA_20200224_1_L2A/TCI.tif"
+    },
+    {
+     "tag": "during",
+     "date": "2023-02-13",
+     "id": "S2A_15QZA_20230213_0_L2A",
+     "cloudInFrame": 0.0,
+     "ndviCorridor": 0.583,
+     "ndviReference": 0.878,
+     "image": "evidence/xpujil-during.webp",
+     "item": "https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2A_15QZA_20230213_0_L2A",
+     "cog": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/15/Q/ZA/2023/2/S2A_15QZA_20230213_0_L2A/TCI.tif"
+    },
+    {
+     "tag": "after",
+     "date": "2026-02-02",
+     "id": "S2B_15QZA_20260202_0_L2A",
+     "cloudInFrame": 0.0,
+     "ndviCorridor": 0.164,
+     "ndviReference": 0.899,
+     "image": "evidence/xpujil-after.webp",
+     "item": "https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2B_15QZA_20260202_0_L2A",
+     "cog": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/15/Q/ZA/2026/2/S2B_15QZA_20260202_0_L2A/TCI.tif"
+    }
+   ],
+   "bbox": [
+    -89.43393,
+    18.49348,
+    -89.37606,
+    18.54652
+   ]
+  },
+  {
+   "id": "calakmul",
+   "es": "Conhuás, borde norte de Calakmul",
+   "en": "Conhuás, northern edge of Calakmul",
+   "tramo": 7,
+   "center": [
+    -89.9,
+    18.532
+   ],
+   "scenes": [
+    {
+     "tag": "before",
+     "date": "2019-04-20",
+     "id": "S2B_15QZA_20190420_1_L2A",
+     "cloudInFrame": 0.0,
+     "ndviCorridor": 0.55,
+     "ndviReference": 0.551,
+     "image": "evidence/calakmul-before.webp",
+     "item": "https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2B_15QZA_20190420_1_L2A",
+     "cog": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/15/Q/ZA/2019/4/S2B_15QZA_20190420_1_L2A/TCI.tif"
+    },
+    {
+     "tag": "during",
+     "date": "2023-02-13",
+     "id": "S2A_15QZA_20230213_0_L2A",
+     "cloudInFrame": 0.0,
+     "ndviCorridor": 0.335,
+     "ndviReference": 0.719,
+     "image": "evidence/calakmul-during.webp",
+     "item": "https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2A_15QZA_20230213_0_L2A",
+     "cog": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/15/Q/ZA/2023/2/S2A_15QZA_20230213_0_L2A/TCI.tif"
+    },
+    {
+     "tag": "after",
+     "date": "2026-02-02",
+     "id": "S2B_15QZA_20260202_0_L2A",
+     "cloudInFrame": 0.0,
+     "ndviCorridor": 0.233,
+     "ndviReference": 0.889,
+     "image": "evidence/calakmul-after.webp",
+     "item": "https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2B_15QZA_20260202_0_L2A",
+     "cog": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/15/Q/ZA/2026/2/S2B_15QZA_20260202_0_L2A/TCI.tif"
+    }
+   ],
+   "bbox": [
+    -89.92887,
+    18.50539,
+    -89.87112,
+    18.55861
+   ]
+  },
+  {
+   "id": "bacalar",
+   "es": "Estación Bacalar",
+   "en": "Bacalar station",
+   "tramo": 6,
+   "center": [
+    -88.402,
+    18.705
+   ],
+   "scenes": [
+    {
+     "tag": "before",
+     "date": "2019-01-10",
+     "id": "S2B_16QCF_20190110_0_L2A",
+     "cloudInFrame": 0.1,
+     "ndviCorridor": 0.892,
+     "ndviReference": 0.892,
+     "image": "evidence/bacalar-before.webp",
+     "item": "https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2B_16QCF_20190110_0_L2A",
+     "cog": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/16/Q/CF/2019/1/S2B_16QCF_20190110_0_L2A/TCI.tif"
+    },
+    {
+     "tag": "during",
+     "date": "2023-02-13",
+     "id": "S2A_16QCF_20230213_0_L2A",
+     "cloudInFrame": 0.2,
+     "ndviCorridor": 0.416,
+     "ndviReference": 0.865,
+     "image": "evidence/bacalar-during.webp",
+     "item": "https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2A_16QCF_20230213_0_L2A",
+     "cog": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/16/Q/CF/2023/2/S2A_16QCF_20230213_0_L2A/TCI.tif"
+    },
+    {
+     "tag": "after",
+     "date": "2025-12-31",
+     "id": "S2A_16QCF_20251231_1_L2A",
+     "cloudInFrame": 0.0,
+     "ndviCorridor": 0.155,
+     "ndviReference": 0.9,
+     "image": "evidence/bacalar-after.webp",
+     "item": "https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2A_16QCF_20251231_1_L2A",
+     "cog": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/16/Q/CF/2025/12/S2A_16QCF_20251231_1_L2A/TCI.tif"
+    }
+   ],
+   "bbox": [
+    -88.43022,
+    18.67768,
+    -88.37377,
+    18.73232
+   ]
+  },
+  {
+   "id": "edzna",
+   "es": "Estación Edzná",
+   "en": "Edzná station",
+   "tramo": 2,
+   "center": [
+    -90.37,
+    19.59
+   ],
+   "scenes": [
+    {
+     "tag": "before",
+     "date": "2020-01-23",
+     "id": "S2A_15QYB_20200123_1_L2A",
+     "cloudInFrame": 0.0,
+     "ndviCorridor": 0.707,
+     "ndviReference": 0.854,
+     "image": "evidence/edzna-before.webp",
+     "item": "https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2A_15QYB_20200123_1_L2A",
+     "cog": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/15/Q/YB/2020/1/S2A_15QYB_20200123_1_L2A/TCI.tif"
+    },
+    {
+     "tag": "during",
+     "date": "2023-03-13",
+     "id": "S2B_15QYB_20230313_0_L2A",
+     "cloudInFrame": 0.1,
+     "ndviCorridor": 0.095,
+     "ndviReference": 0.483,
+     "image": "evidence/edzna-during.webp",
+     "item": "https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2B_15QYB_20230313_0_L2A",
+     "cog": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/15/Q/YB/2023/3/S2B_15QYB_20230313_0_L2A/TCI.tif"
+    },
+    {
+     "tag": "after",
+     "date": "2026-02-15",
+     "id": "S2B_15QYB_20260215_0_L2A",
+     "cloudInFrame": 0.0,
+     "ndviCorridor": 0.224,
+     "ndviReference": 0.77,
+     "image": "evidence/edzna-after.webp",
+     "item": "https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2B_15QYB_20260215_0_L2A",
+     "cog": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/15/Q/YB/2026/2/S2B_15QYB_20260215_0_L2A/TCI.tif"
+    }
+   ],
+   "bbox": [
+    -90.39901,
+    19.56333,
+    -90.34098,
+    19.61666
+   ]
+  }
+ ]
+}

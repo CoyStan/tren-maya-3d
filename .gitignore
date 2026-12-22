@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.cache
+.cache/
+*.log
+.DS_Store
+shots/
+__pycache__/

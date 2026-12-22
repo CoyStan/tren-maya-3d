@@ -1,0 +1,35 @@
+{
+  "id": "tren-maya-3d",
+  "name": "Tren Maya 3D",
+  "state": "Chiapas, Tabasco, Campeche, Yucatán y Quintana Roo",
+  "kind": "atlas",
+  "center": [-89.35, 19.35],
+  "summary": "Cronología satelital y reconstrucción 3D del Tren Maya, 2018 a 2026: trazo, puentes, estaciones, trenes en movimiento, comparador antes y después, y cifras oficiales junto a las independientes.",
+  "stats": {
+    "km de vía": "1,554",
+    "estaciones y paraderos": 34,
+    "versiones satelitales": 14
+  },
+  "engine": "MapLibre GL JS + Three.js",
+  "live_url": "https://coystan.github.io/tren-maya-3d/",
+  "repo_url": "https://github.com/CoyStan/tren-maya-3d",
+  "author": {
+    "name": "CoyStan",
+    "handle": "@QuetzalRG",
+    "github": "https://github.com/CoyStan"
+  },
+  "data_sources": [
+    "OpenStreetMap",
+    "Esri World Imagery Wayback",
+    "Copernicus Sentinel-2",
+    "Hansen/UMD Global Forest Change v1.13",
+    "Global Forest Watch",
+    "CONANP",
+    "INAH",
+    "Auditoría Superior de la Federación",
+    "SEMARNAT, FONATUR y SEDENA",
+    "CCMSS y CartoCrítica"
+  ],
+  "license": "MIT (código), CC BY 4.0 (modelos), ODbL (datos de OSM)",
+  "status": "beta"
+}

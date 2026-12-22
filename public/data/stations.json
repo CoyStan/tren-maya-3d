@@ -1,0 +1,655 @@
+[
+ {
+  "n": 1,
+  "id": "palenque",
+  "name": "Palenque",
+  "kind": "estacion",
+  "tramos": [
+   1
+  ],
+  "open": "2023-12-31",
+  "lng": -91.978854,
+  "lat": 17.533363,
+  "footprint": {
+   "length": 640.0,
+   "width": 412.7,
+   "bearing": 48.1,
+   "osm": "https://www.openstreetmap.org/way/1236749097"
+  },
+  "trackDist": 55
+ },
+ {
+  "n": 2,
+  "id": "boca-del-cerro",
+  "name": "Boca del Cerro",
+  "kind": "estacion",
+  "tramos": [
+   1
+  ],
+  "open": "2023-12-31",
+  "lng": -91.495539,
+  "lat": 17.429916,
+  "footprint": {
+   "length": 622.3,
+   "width": 94.6,
+   "bearing": 128.3,
+   "osm": "https://www.openstreetmap.org/way/1237337318"
+  },
+  "trackDist": 111
+ },
+ {
+  "n": 3,
+  "id": "tenosique",
+  "name": "Tenosique",
+  "kind": "paradero",
+  "tramos": [
+   1
+  ],
+  "open": "2023-12-31",
+  "lng": -91.430634,
+  "lat": 17.460439,
+  "footprint": {
+   "length": 166.9,
+   "width": 22.5,
+   "bearing": 72.6,
+   "osm": "https://www.openstreetmap.org/way/1237432410"
+  },
+  "trackDist": 25
+ },
+ {
+  "n": 4,
+  "id": "el-triunfo",
+  "name": "El Triunfo",
+  "kind": "estacion",
+  "tramos": [
+   1
+  ],
+  "open": "2023-12-31",
+  "lng": -91.170988,
+  "lat": 17.923839,
+  "footprint": {
+   "length": 106.1,
+   "width": 29.0,
+   "bearing": 18.5,
+   "osm": "https://www.openstreetmap.org/way/1237431003"
+  },
+  "trackDist": 18
+ },
+ {
+  "n": 5,
+  "id": "candelaria",
+  "name": "Candelaria",
+  "kind": "paradero",
+  "tramos": [
+   1
+  ],
+  "open": "2023-12-31",
+  "lng": -91.044461,
+  "lat": 18.184296,
+  "footprint": {
+   "length": 287.9,
+   "width": 26.2,
+   "bearing": 74.9,
+   "osm": "https://www.openstreetmap.org/way/1374278147"
+  },
+  "trackDist": 12
+ },
+ {
+  "n": 6,
+  "id": "escarcega",
+  "name": "Escárcega",
+  "kind": "estacion",
+  "tramos": [
+   1,
+   2,
+   7
+  ],
+  "open": "2023-12-31",
+  "lng": -90.731196,
+  "lat": 18.612659,
+  "footprint": {
+   "length": 605.1,
+   "width": 108.4,
+   "bearing": 7.2,
+   "osm": "https://www.openstreetmap.org/way/1237430289"
+  },
+  "trackDist": 94
+ },
+ {
+  "n": 7,
+  "id": "carrillo-puerto",
+  "name": "Carrillo Puerto (Champotón)",
+  "kind": "paradero",
+  "tramos": [
+   2
+  ],
+  "open": "2023-12-31",
+  "lng": -90.523111,
+  "lat": 19.092714,
+  "footprint": {
+   "length": 89.7,
+   "width": 32.9,
+   "bearing": 63.5,
+   "osm": "https://www.openstreetmap.org/way/1237431333"
+  },
+  "trackDist": 10
+ },
+ {
+  "n": 8,
+  "id": "edzna",
+  "name": "Edzná",
+  "kind": "estacion",
+  "tramos": [
+   2
+  ],
+  "open": "2023-12-31",
+  "lng": -90.369521,
+  "lat": 19.588927,
+  "footprint": {
+   "length": 1218.4,
+   "width": 385.0,
+   "bearing": 8.0,
+   "osm": "https://www.openstreetmap.org/way/1230979803"
+  },
+  "trackDist": 81
+ },
+ {
+  "n": 9,
+  "id": "campeche",
+  "name": "San Francisco de Campeche",
+  "kind": "estacion",
+  "tramos": [
+   2
+  ],
+  "open": "2023-12-15",
+  "lng": -90.47649,
+  "lat": 19.823437,
+  "footprint": {
+   "length": 474.5,
+   "width": 156.7,
+   "bearing": 20.3,
+   "osm": "https://www.openstreetmap.org/way/1231429530"
+  },
+  "trackDist": 96
+ },
+ {
+  "n": 10,
+  "id": "tenabo",
+  "name": "Tenabo",
+  "kind": "paradero",
+  "tramos": [
+   2
+  ],
+  "open": "2023-12-15",
+  "lng": -90.244492,
+  "lat": 20.039654,
+  "footprint": {
+   "length": 530.2,
+   "width": 64.8,
+   "bearing": 32.5,
+   "osm": "https://www.openstreetmap.org/way/1233347522"
+  },
+  "trackDist": 41
+ },
+ {
+  "n": 11,
+  "id": "hecelchakan",
+  "name": "Hecelchakán",
+  "kind": "paradero",
+  "tramos": [
+   2
+  ],
+  "open": "2023-12-15",
+  "lng": -90.152133,
+  "lat": 20.174966,
+  "footprint": {
+   "length": 309.3,
+   "width": 94.0,
+   "bearing": 14.3,
+   "osm": "https://www.openstreetmap.org/way/1237936389"
+  },
+  "trackDist": 226
+ },
+ {
+  "n": 12,
+  "id": "calkini",
+  "name": "Calkiní",
+  "kind": "paradero",
+  "tramos": [
+   2,
+   3
+  ],
+  "open": "2023-12-15",
+  "lng": -90.067853,
+  "lat": 20.377257,
+  "footprint": {
+   "length": 269.5,
+   "width": 76.9,
+   "bearing": 16.1,
+   "osm": "https://www.openstreetmap.org/way/1233358244"
+  },
+  "trackDist": 31
+ },
+ {
+  "n": 13,
+  "id": "maxcanu",
+  "name": "Maxcanú",
+  "kind": "paradero",
+  "tramos": [
+   3
+  ],
+  "open": "2023-12-15",
+  "lng": -89.974953,
+  "lat": 20.602829,
+  "footprint": {
+   "length": 348.9,
+   "width": 110.5,
+   "bearing": 53.3,
+   "osm": "https://www.openstreetmap.org/way/1233358899"
+  },
+  "trackDist": 42
+ },
+ {
+  "n": 14,
+  "id": "uman",
+  "name": "Umán",
+  "kind": "paradero",
+  "tramos": [
+   3
+  ],
+  "open": "2023-12-15",
+  "lng": -89.755597,
+  "lat": 20.849007,
+  "footprint": {
+   "length": 299.4,
+   "width": 138.0,
+   "bearing": 94.4,
+   "osm": "https://www.openstreetmap.org/way/1237191096"
+  },
+  "trackDist": 53
+ },
+ {
+  "n": 15,
+  "id": "merida-teya",
+  "name": "Mérida Teya",
+  "kind": "estacion",
+  "tramos": [
+   3
+  ],
+  "open": "2023-12-15",
+  "lng": -89.514437,
+  "lat": 20.92937,
+  "footprint": {
+   "length": 655.5,
+   "width": 277.8,
+   "bearing": 22.2,
+   "osm": "https://www.openstreetmap.org/way/1237191098"
+  },
+  "trackDist": 61
+ },
+ {
+  "n": 16,
+  "id": "tixkokob",
+  "name": "Tixkokob",
+  "kind": "paradero",
+  "tramos": [
+   3
+  ],
+  "open": "2023-12-15",
+  "lng": -89.398479,
+  "lat": 20.987224,
+  "footprint": {
+   "length": 539.8,
+   "width": 64.4,
+   "bearing": 88.6,
+   "osm": "https://www.openstreetmap.org/way/1237428097"
+  },
+  "trackDist": 24
+ },
+ {
+  "n": 17,
+  "id": "izamal",
+  "name": "Izamal",
+  "kind": "estacion",
+  "tramos": [
+   3,
+   4
+  ],
+  "open": "2023-12-15",
+  "lng": -89.085397,
+  "lat": 20.936349,
+  "footprint": {
+   "length": 390.6,
+   "width": 96.9,
+   "bearing": 103.0,
+   "osm": "https://www.openstreetmap.org/way/1237428560"
+  },
+  "trackDist": 36
+ },
+ {
+  "n": 18,
+  "id": "chichen-itza",
+  "name": "Chichén Itzá",
+  "kind": "estacion",
+  "tramos": [
+   4
+  ],
+  "open": "2023-12-15",
+  "lng": -88.54898,
+  "lat": 20.720443,
+  "footprint": {
+   "length": 513.2,
+   "width": 284.7,
+   "bearing": 100.6,
+   "osm": "https://www.openstreetmap.org/way/1373252844"
+  },
+  "trackDist": 227
+ },
+ {
+  "n": 19,
+  "id": "valladolid",
+  "name": "Valladolid",
+  "kind": "estacion",
+  "tramos": [
+   4
+  ],
+  "open": "2023-12-15",
+  "lng": -88.193438,
+  "lat": 20.739939,
+  "footprint": {
+   "length": 337.6,
+   "width": 223.0,
+   "bearing": 79.6,
+   "osm": "https://www.openstreetmap.org/way/1231434589"
+  },
+  "trackDist": 55
+ },
+ {
+  "n": 20,
+  "id": "nuevo-xcan",
+  "name": "Nuevo Xcán",
+  "kind": "paradero",
+  "tramos": [
+   4
+  ],
+  "open": "2023-12-15",
+  "lng": -87.602644,
+  "lat": 20.878411,
+  "footprint": {
+   "length": 399.7,
+   "width": 222.3,
+   "bearing": 85.7,
+   "osm": "https://www.openstreetmap.org/way/1237429332"
+  },
+  "trackDist": 235
+ },
+ {
+  "n": 21,
+  "id": "leona-vicario",
+  "name": "Leona Vicario",
+  "kind": "paradero",
+  "tramos": [
+   4
+  ],
+  "open": "2023-12-15",
+  "lng": -87.196658,
+  "lat": 20.979471,
+  "footprint": {
+   "length": 303.6,
+   "width": 132.5,
+   "bearing": 54.4,
+   "osm": "https://www.openstreetmap.org/way/1237429059"
+  },
+  "trackDist": 59
+ },
+ {
+  "n": 22,
+  "id": "cancun-aeropuerto",
+  "name": "Cancún Aeropuerto",
+  "kind": "estacion",
+  "tramos": [
+   4,
+   5
+  ],
+  "open": "2023-12-15",
+  "lng": -86.875095,
+  "lat": 21.028292,
+  "footprint": {
+   "length": 975.5,
+   "width": 535.6,
+   "bearing": 86.0,
+   "osm": "https://www.openstreetmap.org/way/1231436198"
+  },
+  "trackDist": 265
+ },
+ {
+  "n": 23,
+  "id": "puerto-morelos",
+  "name": "Puerto Morelos",
+  "kind": "estacion",
+  "tramos": [
+   5
+  ],
+  "open": "2024-02-29",
+  "lng": -86.950263,
+  "lat": 20.85067,
+  "footprint": {
+   "length": 870.8,
+   "width": 183.5,
+   "bearing": 4.6,
+   "osm": "https://www.openstreetmap.org/way/1268476694"
+  },
+  "trackDist": 250
+ },
+ {
+  "n": 24,
+  "id": "playa-del-carmen",
+  "name": "Playa del Carmen",
+  "kind": "estacion",
+  "tramos": [
+   5
+  ],
+  "open": "2024-02-29",
+  "lng": -87.116203,
+  "lat": 20.678057,
+  "footprint": {
+   "length": 480.6,
+   "width": 303.2,
+   "bearing": 36.6,
+   "osm": "https://www.openstreetmap.org/way/1268475814"
+  },
+  "trackDist": 167
+ },
+ {
+  "n": 25,
+  "id": "tulum",
+  "name": "Tulum",
+  "kind": "estacion",
+  "tramos": [
+   5,
+   6
+  ],
+  "open": "2024-09-20",
+  "lng": -87.45357,
+  "lat": 20.24581,
+  "footprint": {
+   "length": 322.1,
+   "width": 293.1,
+   "bearing": 58.3,
+   "osm": "https://www.openstreetmap.org/way/1315341909"
+  },
+  "trackDist": 117
+ },
+ {
+  "n": 26,
+  "id": "tulum-aeropuerto",
+  "name": "Tulum Aeropuerto",
+  "kind": "estacion",
+  "tramos": [
+   6
+  ],
+  "open": "2024-09-20",
+  "lng": -87.639832,
+  "lat": 20.151417,
+  "footprint": {
+   "length": 253.8,
+   "width": 100.8,
+   "bearing": 29.7,
+   "osm": "https://www.openstreetmap.org/way/1240504327"
+  },
+  "trackDist": 46
+ },
+ {
+  "n": 27,
+  "id": "felipe-carrillo-puerto",
+  "name": "Felipe Carrillo Puerto",
+  "kind": "estacion",
+  "tramos": [
+   6
+  ],
+  "open": "2024-09-20",
+  "lng": -88.07461,
+  "lat": 19.593318,
+  "footprint": {
+   "length": 439.5,
+   "width": 195.3,
+   "bearing": 14.9,
+   "osm": "https://www.openstreetmap.org/way/1374275730"
+  },
+  "trackDist": 125
+ },
+ {
+  "n": 28,
+  "id": "limones-chacchoben",
+  "name": "Limones-Chacchoben",
+  "kind": "paradero",
+  "tramos": [
+   6
+  ],
+  "open": "2024-12-15",
+  "lng": -88.118083,
+  "lat": 19.027558,
+  "footprint": {
+   "length": 234.4,
+   "width": 93.2,
+   "bearing": 3.2,
+   "osm": "https://www.openstreetmap.org/way/1313270101"
+  },
+  "trackDist": 28
+ },
+ {
+  "n": 29,
+  "id": "bacalar",
+  "name": "Bacalar",
+  "kind": "estacion",
+  "tramos": [
+   6
+  ],
+  "open": "2024-12-15",
+  "lng": -88.397406,
+  "lat": 18.708712,
+  "footprint": {
+   "length": 507.2,
+   "width": 135.2,
+   "bearing": 48.3,
+   "osm": "https://www.openstreetmap.org/way/1168901165"
+  },
+  "trackDist": 95
+ },
+ {
+  "n": 30,
+  "id": "chetumal-aeropuerto",
+  "name": "Chetumal Aeropuerto",
+  "kind": "estacion",
+  "tramos": [
+   6,
+   7
+  ],
+  "open": "2024-12-15",
+  "lng": -88.324433,
+  "lat": 18.508156,
+  "footprint": {
+   "length": 575.3,
+   "width": 227.7,
+   "bearing": 104.8,
+   "osm": "https://www.openstreetmap.org/way/1161550501"
+  },
+  "trackDist": 130
+ },
+ {
+  "n": 31,
+  "id": "nicolas-bravo-kohunlich",
+  "name": "Nicolás Bravo-Kohunlich",
+  "kind": "paradero",
+  "tramos": [
+   7
+  ],
+  "open": "2024-12-15",
+  "lng": -88.879259,
+  "lat": 18.45331,
+  "footprint": {
+   "length": 280.3,
+   "width": 103.7,
+   "bearing": 83.1,
+   "osm": "https://www.openstreetmap.org/way/1520678880"
+  },
+  "trackDist": 52
+ },
+ {
+  "n": 32,
+  "id": "xpujil",
+  "name": "Xpujil",
+  "kind": "estacion",
+  "tramos": [
+   7
+  ],
+  "open": "2024-12-15",
+  "lng": -89.396527,
+  "lat": 18.526526,
+  "footprint": {
+   "length": 217.7,
+   "width": 98.9,
+   "bearing": 129.1,
+   "osm": "https://www.openstreetmap.org/way/1459941084"
+  },
+  "trackDist": 40
+ },
+ {
+  "n": 33,
+  "id": "calakmul",
+  "name": "Calakmul",
+  "kind": "paradero",
+  "tramos": [
+   7
+  ],
+  "open": "2024-12-15",
+  "lng": -89.903292,
+  "lat": 18.531446,
+  "footprint": {
+   "length": 367.0,
+   "width": 127.1,
+   "bearing": 95.1,
+   "osm": "https://www.openstreetmap.org/way/1520678878"
+  },
+  "trackDist": 113
+ },
+ {
+  "n": 34,
+  "id": "centenario",
+  "name": "Centenario",
+  "kind": "paradero",
+  "tramos": [
+   7
+  ],
+  "open": "2024-12-15",
+  "lng": -90.285892,
+  "lat": 18.655683,
+  "footprint": {
+   "length": 341.5,
+   "width": 93.6,
+   "bearing": 96.3,
+   "osm": "https://www.openstreetmap.org/way/1520678877"
+  },
+  "trackDist": 62
+ }
+]

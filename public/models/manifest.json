@@ -1,0 +1,448 @@
+{
+ "version": 1,
+ "units": "m",
+ "axes": "+X este, +Y arriba, -Z norte",
+ "author": "CoyStan",
+ "license": "CC-BY-4.0",
+ "models": [
+  {
+   "id": "tren-cabina",
+   "file": "models/tren-cabina.glb",
+   "triangles": 1245,
+   "bytes": 35488,
+   "height_m": 4.2,
+   "attributes": [
+    "NORMAL",
+    "_PANEL"
+   ],
+   "panels": {
+    "0": "blanco",
+    "1": "turquesa",
+    "2": "verde",
+    "3": "cristal",
+    "4": "carbon",
+    "5": "techo",
+    "6": "oro",
+    "7": "luz",
+    "8": "ventana",
+    "9": "acero"
+   },
+   "title": "Tren X'Trapolis Tsíimin K'áak · coche de cabina"
+  },
+  {
+   "id": "tren-coche",
+   "file": "models/tren-coche.glb",
+   "triangles": 1040,
+   "bytes": 31392,
+   "height_m": 5.48,
+   "attributes": [
+    "NORMAL",
+    "_PANEL"
+   ],
+   "panels": {
+    "0": "blanco",
+    "1": "turquesa",
+    "2": "verde",
+    "3": "cristal",
+    "4": "carbon",
+    "5": "techo",
+    "6": "oro",
+    "7": "ventana",
+    "8": "acero"
+   },
+   "title": "Tren X'Trapolis Tsíimin K'áak · coche intermedio"
+  },
+  {
+   "id": "via-sencilla",
+   "file": "models/via-sencilla.glb",
+   "triangles": 366,
+   "bytes": 12992,
+   "height_m": 0.86,
+   "attributes": [
+    "NORMAL",
+    "_PANEL"
+   ],
+   "panels": {
+    "0": "balasto",
+    "1": "durmiente",
+    "2": "riel"
+   },
+   "title": "Módulo de vía sencilla, 25 m"
+  },
+  {
+   "id": "via-doble",
+   "file": "models/via-doble.glb",
+   "triangles": 732,
+   "bytes": 19840,
+   "height_m": 0.86,
+   "attributes": [
+    "NORMAL",
+    "_PANEL"
+   ],
+   "panels": {
+    "0": "balasto",
+    "1": "durmiente",
+    "2": "riel"
+   },
+   "title": "Módulo de vía doble, 25 m"
+  },
+  {
+   "id": "terraplen",
+   "file": "models/terraplen.glb",
+   "triangles": 6,
+   "bytes": 2624,
+   "height_m": 6.16,
+   "attributes": [
+    "NORMAL",
+    "_PANEL"
+   ],
+   "panels": {
+    "0": "terraplen"
+   },
+   "title": "Módulo de terraplén, 25 m"
+  },
+  {
+   "id": "viaducto",
+   "file": "models/viaducto.glb",
+   "triangles": 156,
+   "bytes": 7048,
+   "height_m": 3.45,
+   "attributes": [
+    "NORMAL",
+    "_PANEL"
+   ],
+   "panels": {
+    "0": "concreto",
+    "1": "acero"
+   },
+   "title": "Módulo de viaducto, 25 m"
+  },
+  {
+   "id": "pila",
+   "file": "models/pila.glb",
+   "triangles": 48,
+   "bytes": 3148,
+   "height_m": 1,
+   "attributes": [
+    "NORMAL",
+    "_PANEL"
+   ],
+   "panels": {
+    "0": "pilote"
+   },
+   "title": "Par de pilotes, altura unitaria"
+  },
+  {
+   "id": "cabezal",
+   "file": "models/cabezal.glb",
+   "triangles": 84,
+   "bytes": 3804,
+   "height_m": 1.65,
+   "attributes": [
+    "NORMAL",
+    "_PANEL"
+   ],
+   "panels": {
+    "0": "concreto"
+   },
+   "title": "Cabezal de pila"
+  },
+  {
+   "id": "catenaria",
+   "file": "models/catenaria.glb",
+   "triangles": 96,
+   "bytes": 4228,
+   "height_m": 7.8,
+   "attributes": [
+    "NORMAL",
+    "_PANEL"
+   ],
+   "panels": {
+    "0": "acero"
+   },
+   "title": "Postes e hilos de catenaria, 50 m"
+  },
+  {
+   "id": "estacion-tipo",
+   "file": "models/estacion-tipo.glb",
+   "triangles": 1308,
+   "bytes": 38980,
+   "height_m": 11.6,
+   "attributes": [
+    "NORMAL",
+    "_PANEL"
+   ],
+   "panels": {
+    "0": "piso",
+    "1": "anden",
+    "2": "blanco",
+    "3": "vidrio",
+    "4": "acero",
+    "5": "copa",
+    "6": "luz",
+    "7": "madera",
+    "8": "teja"
+   },
+   "title": "Estación tipo (volumetría genérica)"
+  },
+  {
+   "id": "estacion-palenque",
+   "file": "models/estacion-palenque.glb",
+   "triangles": 5527,
+   "bytes": 119108,
+   "height_m": 25.35,
+   "attributes": [
+    "NORMAL",
+    "_PANEL"
+   ],
+   "panels": {
+    "0": "piso",
+    "1": "anden",
+    "2": "via",
+    "3": "riel",
+    "4": "vidrio",
+    "5": "acero",
+    "6": "copa",
+    "7": "luz",
+    "8": "oxido",
+    "9": "jade",
+    "10": "jade-claro",
+    "11": "bambu",
+    "12": "concreto",
+    "13": "azul"
+   },
+   "title": "Estación Palenque"
+  },
+  {
+   "id": "estacion-cancun",
+   "file": "models/estacion-cancun.glb",
+   "triangles": 9604,
+   "bytes": 169396,
+   "height_m": 22.92,
+   "attributes": [
+    "NORMAL",
+    "_PANEL"
+   ],
+   "panels": {
+    "0": "piso",
+    "1": "anden",
+    "2": "via",
+    "3": "riel",
+    "4": "blanco",
+    "5": "vidrio",
+    "6": "acero",
+    "7": "copa",
+    "8": "luz",
+    "9": "cubierta",
+    "10": "atrio",
+    "11": "madera"
+   },
+   "title": "Estación Cancún Aeropuerto"
+  },
+  {
+   "id": "estacion-merida-teya",
+   "file": "models/estacion-merida-teya.glb",
+   "triangles": 9716,
+   "bytes": 190656,
+   "height_m": 18.16,
+   "attributes": [
+    "NORMAL",
+    "_PANEL"
+   ],
+   "panels": {
+    "0": "piso",
+    "1": "anden",
+    "2": "via",
+    "3": "riel",
+    "4": "blanco",
+    "5": "vidrio",
+    "6": "acero",
+    "7": "copa",
+    "8": "luz",
+    "9": "terracota",
+    "10": "techo",
+    "11": "boveda",
+    "12": "celosia"
+   },
+   "title": "Estación Mérida Teya"
+  },
+  {
+   "id": "estacion-chichen-itza",
+   "file": "models/estacion-chichen-itza.glb",
+   "triangles": 6423,
+   "bytes": 140568,
+   "height_m": 14.6,
+   "attributes": [
+    "NORMAL",
+    "_PANEL"
+   ],
+   "panels": {
+    "0": "anden",
+    "1": "blanco",
+    "2": "vidrio",
+    "3": "acero",
+    "4": "verde",
+    "5": "copa",
+    "6": "luz",
+    "7": "piedra",
+    "8": "terraza",
+    "9": "madera"
+   },
+   "title": "Estación Chichén Itzá"
+  },
+  {
+   "id": "estacion-tulum",
+   "file": "models/estacion-tulum.glb",
+   "triangles": 9752,
+   "bytes": 186328,
+   "height_m": 14.99,
+   "attributes": [
+    "NORMAL",
+    "_PANEL"
+   ],
+   "panels": {
+    "0": "piso",
+    "1": "anden",
+    "2": "acero",
+    "3": "copa",
+    "4": "luz",
+    "5": "grc",
+    "6": "madera",
+    "7": "claraboya"
+   },
+   "title": "Estación Tulum"
+  },
+  {
+   "id": "puente-boca-del-cerro",
+   "file": "models/puente-boca-del-cerro.glb",
+   "triangles": 7368,
+   "bytes": 138324,
+   "height_m": 18.35,
+   "attributes": [
+    "NORMAL",
+    "_PANEL"
+   ],
+   "panels": {
+    "0": "acero-verde",
+    "1": "concreto",
+    "2": "balasto",
+    "3": "riel",
+    "4": "baranda"
+   },
+   "title": "Puente ferroviario Boca del Cerro"
+  },
+  {
+   "id": "puente-boca-del-cerro-1950",
+   "file": "models/puente-boca-del-cerro-1950.glb",
+   "triangles": 2360,
+   "bytes": 49260,
+   "height_m": 45.85,
+   "attributes": [
+    "NORMAL",
+    "_PANEL"
+   ],
+   "panels": {
+    "0": "ambar",
+    "1": "concreto",
+    "2": "via"
+   },
+   "title": "Puente en arco de 1950, Boca del Cerro"
+  },
+  {
+   "id": "viaducto-karst-cenote",
+   "file": "models/viaducto-karst-cenote.glb",
+   "triangles": 5909,
+   "bytes": 119664,
+   "height_m": 19.1,
+   "attributes": [
+    "NORMAL",
+    "_PANEL"
+   ],
+   "panels": {
+    "0": "caliza",
+    "1": "caliza-humeda",
+    "2": "suelo",
+    "3": "agua",
+    "4": "guinda",
+    "5": "concreto",
+    "6": "balasto",
+    "7": "riel",
+    "8": "acero",
+    "9": "selva",
+    "10": "selva-clara"
+   },
+   "title": "Sección tipo: viaducto del Tramo 5 Sur sobre karst"
+  },
+  {
+   "id": "castillo-kukulkan",
+   "file": "models/castillo-kukulkan.glb",
+   "triangles": 5868,
+   "bytes": 125192,
+   "height_m": 30.7,
+   "attributes": [
+    "NORMAL",
+    "_PANEL"
+   ],
+   "panels": {
+    "0": "piedra",
+    "1": "piedra-clara",
+    "2": "sombra"
+   },
+   "title": "El Castillo, Templo de Kukulkán, Chichén Itzá"
+  },
+  {
+   "id": "templo-inscripciones",
+   "file": "models/templo-inscripciones.glb",
+   "triangles": 642,
+   "bytes": 21288,
+   "height_m": 26.8,
+   "attributes": [
+    "NORMAL",
+    "_PANEL"
+   ],
+   "panels": {
+    "0": "piedra",
+    "1": "piedra-clara",
+    "2": "piedra-oscura",
+    "3": "sombra"
+   },
+   "title": "Templo de las Inscripciones, Palenque"
+  },
+  {
+   "id": "castillo-tulum",
+   "file": "models/castillo-tulum.glb",
+   "triangles": 468,
+   "bytes": 18036,
+   "height_m": 12.6,
+   "attributes": [
+    "NORMAL",
+    "_PANEL"
+   ],
+   "panels": {
+    "0": "piedra",
+    "1": "piedra-clara",
+    "2": "piedra-oscura",
+    "3": "sombra"
+   },
+   "title": "El Castillo, Tulum"
+  },
+  {
+   "id": "calakmul-estructura-ii",
+   "file": "models/calakmul-estructura-ii.glb",
+   "triangles": 1866,
+   "bytes": 44656,
+   "height_m": 45.4,
+   "attributes": [
+    "NORMAL",
+    "_PANEL"
+   ],
+   "panels": {
+    "0": "piedra",
+    "1": "piedra-clara",
+    "2": "sombra",
+    "3": "selva"
+   },
+   "title": "Estructura II, Calakmul"
+  }
+ ]
+}
