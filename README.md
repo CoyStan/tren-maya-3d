@@ -21,7 +21,8 @@ El proyecto no toma postura a favor ni en contra. Cada cifra lleva fuente, fecha
 - **Siete tramos y 34 estaciones** con ficha, fuentes y pérdida arbórea por año.
 - **Evidencia satelital** de nueve sitios, tres fechas cada uno, con Sentinel-2 y NDVI.
 - **Capas** de pérdida arbórea por año, áreas naturales protegidas y accesos kársticos.
-- **22 modelos GLB** propios, 1.5 MB en total.
+- **12 modelos de detalle** hechos en Blender: tren, viaducto, puente, cinco estaciones y cuatro monumentos. Se abren desde «Modelos 3D» o con un toque en el mapa. Cada ficha distingue lo construido de lo interpretado.
+- **9 modelos genéricos** para vía, terraplén, viaducto y las demás estaciones. En total, 21 archivos GLB y 12.8 MB, con los de detalle cargados después de la primera vista.
 - Español e inglés, escritorio y móvil.
 
 | Viaducto sobre karst, Tramo 5 Sur | Estación Mérida Teya |
@@ -48,6 +49,7 @@ TypeScript y Vite, sin framework de interfaz ni servidor.
 | Ruta | Contenido |
 |---|---|
 | `src/data/content.ts` | Todo el contenido editorial y sus fuentes, en español e inglés |
+| `src/data/heroes.ts` | Posición, rumbo, cámara y nota de cada modelo de detalle |
 | `src/core.ts` | Estado, geometría del eje y fechas por kilómetro |
 | `src/map.ts` | MapLibre: imágenes, relieve, capas y comparador |
 | `src/three/` | Capa de Three.js: obra, estaciones, trenes y sombras |
@@ -66,7 +68,8 @@ Los parámetros van después de `#` y se separan con `&`.
 | `v` | `v=-91.491,17.427,16.5,60,150` | Longitud, latitud, zoom, inclinación y rumbo |
 | `cmp` | `cmp=2019-12-12,2026-12-17` | Abre el comparador |
 | `tren` | `tren=-88.0,20.75` | Sigue un tren desde ese punto |
-| `panel` | `panel=cobertura` | `tramos`, `evidencia`, `cobertura` o `fuentes` |
+| `modelo` | `modelo=estacion_palenque` | Vuela a un modelo de detalle, con el nombre de su archivo en `public/models/blender/` |
+| `panel` | `panel=cobertura` | `tramos`, `modelos`, `evidencia`, `cobertura` o `fuentes` |
 | `tramo` | `panel=tramos&tramo=6` | Ficha de un tramo |
 | `base` | `base=papel` | `sync`, `actual`, `2019` o `papel` |
 | `capas` | `capas=gfw,anp,karst` | Activa superposiciones |
@@ -76,7 +79,8 @@ Los parámetros van después de `#` y se separan con `&`.
 
 - **Agregar una fuente o una cifra**: añade la entrada a `SOURCES` en `src/data/content.ts` y cita su clave.
 - **Agregar una versión satelital**: añade fecha e identificador a `WAYBACK` en `src/map.ts`.
-- **Editar modelos**: cambia `pipeline/models/*.mjs` y ejecuta `npm run models`.
+- **Editar modelos genéricos**: cambia `pipeline/models/*.mjs` y ejecuta `npm run models`.
+- **Cambiar un modelo de detalle**: reemplaza su GLB en `public/models/blender/`, ajusta su entrada en `src/data/heroes.ts` y ejecuta `npm run models` para actualizar el inventario.
 - **Regenerar datos**: `pip install -r pipeline/requirements.txt`, luego los scripts de `pipeline/` en orden numérico. La descarga inicial ocupa unos 1.2 GB.
 
 ## English
@@ -94,7 +98,8 @@ The project takes no position for or against. Every figure carries its source, d
 - **Seven sections and 34 stations**, with facts, sources and yearly tree-cover loss.
 - **Satellite evidence** for nine sites on three dates each, using Sentinel-2 and NDVI.
 - **Overlays** for yearly tree-cover loss, protected areas and karst entrances.
-- **22 original GLB models**, 1.5 MB in total.
+- **12 detailed models** made in Blender: train, viaduct, bridge, five stations and four monuments. Open them from "3D models" or by tapping the map. Each card separates what was built from what is interpreted.
+- **9 generic models** for track, embankment, viaduct and the other stations. In all, 21 GLB files and 12.8 MB, with the detailed ones loading after the first view.
 - Spanish and English, desktop and mobile.
 
 ### Run
@@ -116,7 +121,8 @@ TypeScript and Vite, with no UI framework and no server. The tables above list t
 
 - **Add a source or a figure**: add the entry to `SOURCES` in `src/data/content.ts` and cite its key.
 - **Add an imagery release**: add its date and id to `WAYBACK` in `src/map.ts`.
-- **Edit models**: change `pipeline/models/*.mjs` and run `npm run models`.
+- **Edit generic models**: change `pipeline/models/*.mjs` and run `npm run models`.
+- **Replace a detailed model**: swap its GLB in `public/models/blender/`, adjust its entry in `src/data/heroes.ts` and run `npm run models` to refresh the inventory.
 - **Rebuild the data**: `pip install -r pipeline/requirements.txt`, then run the `pipeline/` scripts in numeric order. The first download takes about 1.2 GB.
 
 ## Licencias / Licenses

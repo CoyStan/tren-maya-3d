@@ -1,0 +1,11 @@
+import { Model } from './lib.mjs'
+const mk = (name, title, opts, fn) => { const f = () => { const m = new Model(name, opts); fn(m); return { model: m, meta: { title } } }; Object.defineProperty(f, 'name', { value: name }); return f }
+// Puente carretero de 1950 en Boca del Cerro. y = 0 en el espejo del rio, calzada en y = 16.5. Eje local X, rumbo 104.4
+const RY = 17.4
+const arco = mk('puente-boca-del-cerro-1950', 'Puente en arco de 1950, Boca del Cerro', { ao: 10, crease: 24 }, (m) => { m.mat('ambar', 0xc58a2c, { rough: .5, metal: .35 }); m.mat('concreto', 0xc9c2b3, { rough: .9 }); m.mat('via', 0x6f675d, { rough: 1 })
+  m.at(0, 0, 0, 14.4, () => { const D = RY - .9, z = 3.1, S = 75, n = 20, lo = (x) => D + 21.5 * (1 - (x / S) ** 2), hi = (x) => D + 5.5 + 23.5 * (1 - (x / S) ** 2) * 1.0
+    for (const s of [-1, 1]) { const Z = s * z; for (let i = 0; i < n; i++) { const a = -S + i * 2 * S / n, b = a + 2 * S / n; m.beam('ambar', [a, lo(a), Z], [b, lo(b), Z], .7, .8); m.beam('ambar', [a, hi(a), Z], [b, hi(b), Z], .6, .7); m.beam('ambar', [b, lo(b), Z], [b, hi(b), Z], .35); i < n / 2 ? m.beam('ambar', [a, hi(a), Z], [b, lo(b), Z], .35) : m.beam('ambar', [a, lo(a), Z], [b, hi(b), Z], .35); if (i < n - 1) m.beam('ambar', [b, D, Z], [b, lo(b), Z], .24) } m.beam('ambar', [-S, D, Z], [-S, hi(-S), Z], .7); m.beam('ambar', [S, D, Z], [S, hi(S), Z], .7); m.beam('ambar', [-S, D - .2, Z], [S, D - .2, Z], .55, 1.3)
+      for (const e of [-1, 1]) m.beam('ambar', [e * S, D - .2, Z], [e * 94.5, D - .2, Z], .5, 1.3) }
+    for (let i = 2; i <= n - 2; i++) { const a = -S + i * 2 * S / n; m.beam('ambar', [a, hi(a), -z], [a, hi(a), z], .3); if (i < n - 2) { const b = a + 2 * S / n; m.beam('ambar', [a, hi(a), -z], [b, hi(b), z], .2); m.beam('ambar', [a, hi(a), z], [b, hi(b), -z], .2) } } for (let x = -90; x <= 90; x += 7.5) m.beam('ambar', [x, D - .5, -z], [x, D - .5, z], .35, .7)
+    m.box('via', [0, D, 0], [189, .25, 5.2]); for (const s of [-1, 1]) { m.box('ambar', [0, D + .25, s * .7525], [189, .18, .09], { bottom: false }); m.box('concreto', [s * S, 0, 0], [5.4, D - .8, 10]); m.box('concreto', [s * S, 0, 0], [8, 2, 13]); m.box('concreto', [s * 95.5, 0, 0], [5, D - .8, 9]) } }) })
+export const bridges = [arco]

@@ -1,0 +1,106 @@
+{
+ "version": 2,
+ "units": "m",
+ "axes": "+Y arriba, y = 0 en el terreno, vía a lo largo de Z",
+ "tool": "Blender 4.0.2",
+ "author": "CoyStan",
+ "license": "CC-BY-4.0",
+ "models": [
+  {
+   "id": "tren_maya_trainset",
+   "file": "models/blender/tren_maya_trainset.glb",
+   "title": "Tren X'Trapolis de cuatro coches, 98 m",
+   "triangles": 27730,
+   "bytes": 1096896,
+   "sha256": "81d9fe3df2889094324521c4376cc9a7a2c31215ac6d42060fcca927bf65958a"
+  },
+  {
+   "id": "tramo5_karst_viaduct",
+   "file": "models/blender/tramo5_karst_viaduct.glb",
+   "title": "Viaducto del Tramo 5 Sur, módulo de 80 m con corte de cenote ilustrativo",
+   "triangles": 23374,
+   "bytes": 1104204,
+   "sha256": "536a2f07dd46f5569fc2039fb17c0e2952980bc3ce5b424a1b202a0466529415"
+  },
+  {
+   "id": "estacion_palenque",
+   "file": "models/blender/estacion_palenque.glb",
+   "title": "Estación Palenque",
+   "triangles": 24202,
+   "bytes": 1116376,
+   "sha256": "a5a64dda3ee5bb4c4d4f95420bad30cacb53b95da9269680a1a53492359899a8"
+  },
+  {
+   "id": "puente_boca_del_cerro",
+   "file": "models/blender/puente_boca_del_cerro.glb",
+   "title": "Puente Boca del Cerro, interpretación en arco",
+   "triangles": 21332,
+   "bytes": 982388,
+   "sha256": "b051f631f273ac6491485af050d178eb42a1cdd20d925c25fd31b2900df28f49"
+  },
+  {
+   "id": "estacion_tulum",
+   "file": "models/blender/estacion_tulum.glb",
+   "title": "Estación Tulum, diseño publicado en 2021",
+   "triangles": 25880,
+   "bytes": 976512,
+   "sha256": "8c571ecbc568f2a4de48606a57523542554a2fd8b1e5291dc16747b89105363a"
+  },
+  {
+   "id": "estacion_cancun_aeropuerto",
+   "file": "models/blender/estacion_cancun_aeropuerto.glb",
+   "title": "Estación Cancún Aeropuerto",
+   "triangles": 25924,
+   "bytes": 1110444,
+   "sha256": "293f8fbbcfbafa035ea73f3a217b7f6533797c62041af94cdac62fb6ac1d419e"
+  },
+  {
+   "id": "estacion_merida_teya",
+   "file": "models/blender/estacion_merida_teya.glb",
+   "title": "Estación Mérida Teya",
+   "triangles": 25824,
+   "bytes": 1099856,
+   "sha256": "d7af68a5aa5d63fd345a5482792705e5fc4879760d12cbc8bd584a49bb080b65"
+  },
+  {
+   "id": "estacion_chichen_itza",
+   "file": "models/blender/estacion_chichen_itza.glb",
+   "title": "Estación Chichén Itzá, interpretación",
+   "triangles": 25137,
+   "bytes": 1044312,
+   "sha256": "9b5f8f9fb2f03dc8a0d1e355eeb822db27863cb5f67682dc47a0fc7b92706653"
+  },
+  {
+   "id": "chichen_itza_kukulkan",
+   "file": "models/blender/chichen_itza_kukulkan.glb",
+   "title": "El Castillo, templo de Kukulkán",
+   "triangles": 22578,
+   "bytes": 1112552,
+   "sha256": "23643b46ce01f79d254a683e8b1449a6f78bc3c23238d2b920408ac1e70b4e23"
+  },
+  {
+   "id": "palenque_inscripciones",
+   "file": "models/blender/palenque_inscripciones.glb",
+   "title": "Templo de las Inscripciones",
+   "triangles": 15885,
+   "bytes": 835868,
+   "sha256": "8c63a5a6567eaf831bab07ccd0cfac149718b6caa1138d6859e0166414e83ec6"
+  },
+  {
+   "id": "tulum_el_castillo",
+   "file": "models/blender/tulum_el_castillo.glb",
+   "title": "El Castillo de Tulum",
+   "triangles": 19797,
+   "bytes": 1069484,
+   "sha256": "44c0b1d69928fd64619dac6fe976bfd55615df78dafacc6a5276de6fda560fc5"
+  },
+  {
+   "id": "calakmul_estructura_ii",
+   "file": "models/blender/calakmul_estructura_ii.glb",
+   "title": "Estructura II de Calakmul",
+   "triangles": 21884,
+   "bytes": 1087144,
+   "sha256": "706de7f3ce227215a2ecb47f77b3253bb5a1cfdb56ffacdb9555392e9f147bb8"
+  }
+ ]
+}

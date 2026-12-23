@@ -1,6 +1,7 @@
 import { addProtocol, AttributionControl, Map as MlMap, NavigationControl, ScaleControl, setWorkerUrl, type LayerSpecification, type StyleSpecification } from 'maplibre-gl'
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
-import { state, subscribe, yearOf, type Data } from './core'
+import { latOf, lngOf, mx, my, smooth, state, subscribe, yearOf, type Data } from './core'
+import { HEROES, graded } from './data/heroes'
 import type { Scene3D } from './three/scene'
 
 setWorkerUrl(workerUrl)
@@ -18,7 +19,22 @@ addProtocol('wayback', async ({ url }, ctl) => {
   const res = await fetch(tiles(id)[0].replace('{z}', String(z)).replace('{y}', String(y)).replace('{x}', String(x)), o); if (!cut) return { data: await res.arrayBuffer() }
   const w = 256 >> cut, m = (1 << cut) - 1; return { data: await createImageBitmap(await res.blob(), (bx & m) * w, (by & m) * w, w, w, { resizeWidth: 256, resizeHeight: 256, resizeQuality: 'high' }) }
 })
-const ESRI = 'Esri, Vantor, Earthstar Geographics', DEM = { type: 'raster-dem' as const, tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'], encoding: 'terrarium' as const, tileSize: 256, maxzoom: 12, attribution: 'Mapzen Terrain Tiles' }
+let cuts: Data['cuts'] = []
+/** Relieve terrarium con los cortes de la via abiertos y el terreno nivelado bajo los modelos de detalle. Solo se reescriben las teselas que los contienen. */
+addProtocol('relieve', async ({ url }, ctl) => {
+  const [z, x, y] = url.slice(10).split('/').map(Number), res = await fetch(`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${z}/${x}/${y}.png`, { signal: ctl.signal }), n = 2 ** z
+  if (!res.ok) throw new Error(`relieve ${z}/${x}/${y}: ${res.status}`)
+  const west = lngOf(x / n), east = lngOf((x + 1) / n), north = latOf(y / n), south = latOf((y + 1) / n), hit = z > 9 && typeof OffscreenCanvas !== 'undefined' && HEROES.some((h) => h.grade && h.lng > west - .004 && h.lng < east + .004 && h.lat > south - .004 && h.lat < north + .004), dig = z > 10 && typeof OffscreenCanvas !== 'undefined' ? cuts.filter((c) => c[0] > west - .002 && c[0] < east + .002 && c[1] > south - .002 && c[1] < north + .002) : []
+  if (!hit && !dig.length) return { data: await res.arrayBuffer() }
+  const bmp = await createImageBitmap(await res.blob(), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }), w = bmp.width, g = new OffscreenCanvas(w, w).getContext('2d', { willReadFrequently: true })!; g.drawImage(bmp, 0, 0); const px = g.getImageData(0, 0, w, w), d = px.data
+  const get = (k: number) => d[k] * 256 + d[k + 1] + d[k + 2] / 256 - 32768, put = (k: number, m: number) => { const v = Math.round((m + 32768) * 256); d[k] = v >> 16; d[k + 1] = (v >> 8) & 255; d[k + 2] = v & 255 }
+  if (dig.length) { const cell = (40075016.7 * Math.cos((((north + south) / 2) * Math.PI) / 180)) / n / w, flat = Math.max(60, cell * .8), out = flat + 110, R = Math.ceil(out / cell), low = new Map<number, number>()
+    for (const [lng, lat, bed] of dig) { const cx = (mx(lng) * n - x) * w - .5, cy = (my(lat) * n - y) * w - .5; for (let j = Math.max(0, Math.floor(cy) - R); j <= Math.min(w - 1, Math.ceil(cy) + R); j++) for (let i = Math.max(0, Math.floor(cx) - R); i <= Math.min(w - 1, Math.ceil(cx) + R); i++) { const k = (j * w + i) * 4, a = get(k), t = smooth(flat, out, Math.hypot(i - cx, j - cy) * cell), b = bed + (a - bed) * t; if (b < a) low.set(k, Math.min(low.get(k) ?? a, b)) } }
+    for (const [k, b] of low) put(k, b) }
+  if (hit) for (let j = 0; j < w; j++) { const lat = latOf((y + (j + .5) / w) / n); for (let i = 0; i < w; i++) { const k = (j * w + i) * 4, a = get(k), b = graded(lngOf((x + (i + .5) / w) / n), lat, a); if (b !== a) put(k, b) } }
+  return { data: await createImageBitmap(px, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }) }
+})
+const ESRI = 'Esri, Vantor, Earthstar Geographics', DEM = { type: 'raster-dem' as const, tiles: ['relieve://{z}/{x}/{y}'], encoding: 'terrarium' as const, tileSize: 256, maxzoom: 12, attribution: 'Mapzen Terrain Tiles' }
 const SKY = { 'sky-color': '#a9c7d4', 'horizon-color': '#efe5cf', 'fog-color': '#e9dfc9', 'sky-horizon-blend': .7, 'horizon-fog-blend': .6, 'fog-ground-blend': .82, 'atmosphere-blend': 0 } as const
 const raster = (id: string, source: string, visible: boolean): LayerSpecification => ({ id, type: 'raster', source, layout: { visibility: visible ? 'visible' : 'none' }, paint: { 'raster-saturation': -.1, 'raster-contrast': .04, 'raster-brightness-max': .97, 'raster-fade-duration': 350 } })
 /** Version publicada mas reciente a la fecha t. */
@@ -66,6 +82,7 @@ function style(data: Data): StyleSpecification {
 const gfwUrl = () => { const [a, b] = state.gfwYear ? [state.gfwYear, state.gfwYear] : [2019, 2025]; return `https://tiles.globalforestwatch.org/umd_tree_cover_loss/v1.13/dynamic/{z}/{x}/{y}.png?start_year=${a}&end_year=${b}&tree_cover_density_threshold=30&render_type=true_color` }
 
 export function createMap(el: HTMLElement, data: Data, view: { center: [number, number]; zoom: number; pitch: number; bearing: number }) {
+  cuts = data.cuts
   const map = new MlMap({ container: el, style: style(data), ...view, minZoom: 5.2, maxZoom: 21.5, maxPitch: 82, maxBounds: [[-98, 13.5], [-80.5, 25.5]], attributionControl: false, canvasContextAttributes: { antialias: true, powerPreference: 'high-performance' }, pixelRatio: Math.min(devicePixelRatio, 2), fadeDuration: 250, hash: false })
   map.addControl(new AttributionControl({ compact: true }), 'bottom-right'); map.addControl(new NavigationControl({ visualizePitch: true }), 'bottom-right'); map.addControl(new ScaleControl({ unit: 'metric', maxWidth: 110 }), 'bottom-right')
   return map

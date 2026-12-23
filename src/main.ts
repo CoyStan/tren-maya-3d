@@ -6,7 +6,8 @@ import 'maplibre-gl/dist/maplibre-gl.css'
 import { LngLat } from 'maplibre-gl'
 import './style.css'
 import { CHAPTERS } from './data/content'
-import { C, T0, T1, clamp, latOf, lngOf, loadData, sample, set, state, subscribe } from './core'
+import { heroOf, toGeo } from './data/heroes'
+import { C, T0, T1, clamp, latOf, lngOf, loadData, set, state, subscribe, yearOf } from './core'
 import { LATEST, attach, createMap } from './map'
 import { Scene3D } from './three/scene'
 import { HOME, mountUI } from './ui/ui'
@@ -21,7 +22,7 @@ async function start() {
   await new Promise<void>((r) => map.once('style.load', () => r())); attach(map, scene)
 
   // --- camara de seguimiento: orbita alrededor del tren, con arrastre y rueda
-  const orbit = { az: 34, el: 13, dist: innerWidth <= 760 ? 150 : 105, head: NaN }, canvas = map.getCanvas(), handlers = [map.dragPan, map.dragRotate, map.scrollZoom, map.touchZoomRotate, map.touchPitch, map.doubleClickZoom, map.keyboard]
+  const orbit = { az: 146, el: 12, dist: innerWidth <= 760 ? 150 : 105, head: NaN }, canvas = map.getCanvas(), handlers = [map.dragPan, map.dragRotate, map.scrollZoom, map.touchZoomRotate, map.touchPitch, map.doubleClickZoom, map.keyboard]
   let drag: [number, number] | null = null
   canvas.addEventListener('pointerdown', (e) => { if (state.follow) drag = [e.clientX, e.clientY] }); addEventListener('pointerup', () => (drag = null))
   addEventListener('pointermove', (e) => { if (!drag || !state.follow) return; orbit.az += (e.clientX - drag[0]) * .3; orbit.el = clamp(orbit.el + (e.clientY - drag[1]) * .12, 5, 65); drag = [e.clientX, e.clientY] })
@@ -31,19 +32,30 @@ async function start() {
     const a = ((orbit.head + 180 - orbit.az) * Math.PI) / 180, e = (orbit.el * Math.PI) / 180, m = 1 / C / Math.cos((latOf(p.y) * Math.PI) / 180), back = 34, tx = p.x - p.dx * back * m, ty = p.y - p.dy * back * m, r = orbit.dist * Math.cos(e)
     const o = map.calculateCameraOptionsFromTo(new LngLat(lngOf(tx + Math.sin(a) * r * m), latOf(ty - Math.cos(a) * r * m)), p.z + 3 + orbit.dist * Math.sin(e), new LngLat(lngOf(tx), latOf(ty)), p.z + 3); map.jumpTo(o)
   }
-  const follow = (on: boolean, next = false, at?: [number, number]) => {
-    if (on) { const c = at ?? (map.getCenter().toArray() as [number, number]); if (next) { let i = scene.follow; do i = (i + 1) % scene.trains.length; while (state.t < scene.trains[i].open && i !== scene.follow); scene.follow = i } else { if (state.t < 2023.96) set({ t: T1 }); scene.follow = scene.nearestTrain(...c); if (at) scene.stage(scene.follow, ...at) }
-      map.stop(); orbit.head = NaN; map.setCenterClampedToGround(false); handlers.forEach((h) => h.disable()); set({ follow: true, compare: null, playing: false, layers: { ...state.layers, trenes: true } }) }
+  const follow = (on: boolean, next = false, at?: [number, number], pick = -1) => {
+    if (on) { const c = at ?? (map.getCenter().toArray() as [number, number]); if (pick >= 0) scene.follow = pick; else if (next) { let i = scene.follow; do i = (i + 1) % scene.trains.length; while (state.t < scene.trains[i].open && i !== scene.follow); scene.follow = i } else { if (state.t < 2023.96) set({ t: T1 }); scene.follow = scene.nearestTrain(...c); if (at) scene.stage(scene.follow, ...at) }
+      map.stop(); orbit.head = NaN; map.setCenterClampedToGround(false); handlers.forEach((h) => h.disable()); set({ follow: true, hero: '', compare: null, playing: false, layers: { ...state.layers, trenes: true } }) }
     else { map.setCenterClampedToGround(true); handlers.forEach((h) => h.enable()); set({ follow: false }); const z = map.getZoom(); map.easeTo({ zoom: Math.min(z, 16), pitch: 58, duration: calm ? 0 : 900 }) }
   }
   const pad = () => innerWidth > 1000 ? { left: document.body.classList.contains('storying') ? 330 : 0, right: document.body.classList.contains('sheeted') ? 440 : document.body.classList.contains('storying') ? 0 : 230, top: 0, bottom: 60 } : { left: 0, right: 0, top: 0, bottom: document.body.classList.contains('storying') ? innerHeight * .34 : 60 }
   const fly = (c: { center: [number, number]; zoom: number; pitch: number; bearing: number }, ms = 3200) => { const small = innerWidth <= 760; requestAnimationFrame(() => { const o = { ...c, zoom: c.zoom - (small ? .75 : 0), padding: pad() }; calm ? map.jumpTo(o) : map.flyTo({ ...o, duration: ms, essential: true }) }) }
-  const chapter = (i: number, ms?: number) => { const c = CHAPTERS[i]; if (state.follow) follow(false); set({ chapter: i, t: c.date, playing: false, base: 'sync', compare: null, panel: '', tramo: 0, layers: { ...state.layers, gfw: false, anp: !!c.layers?.includes('anp'), karst: !!c.layers?.includes('karst') } }); const k = c.cam.at && scene.karst ? sample(scene.karst.p, scene.karst.s) : null; fly(k ? { ...c.cam, center: [lngOf(k.x), latOf(k.y)] } : c.cam, ms) }
-  const ui = mountUI(data, map, scene, { fly, chapter: (i) => chapter(i), follow })
+  let arrived = false
+  /** Acercamiento a un modelo de detalle, con la fecha en que ya esta terminado. */
+  const focus = (id: string, ms = 3600) => {
+    const h = heroOf(id); if (!h) return; arrived = false; if (state.follow) follow(false); const done = h.station ? yearOf(data.stations.find((s) => s.id === h.station)!.open) : h.to ?? (h.rail ? 2024.7 : 0)
+    set({ hero: id, compare: null, playing: false, panel: '', ...(state.t < done ? { t: T1 } : {}) }); fly({ center: toGeo(h, ...(h.cam.lift ?? [0, 0])), zoom: h.cam.zoom - (innerWidth <= 760 ? .55 : 0), pitch: h.cam.pitch, bearing: h.cam.bearing }, ms)
+  }
+  map.on('moveend', (e) => { // la ficha se cierra al alejarse; antes de llegar solo la cierra un gesto del usuario
+    const h = heroOf(state.hero); if (!h || map.isMoving()) return; const away = map.getZoom() < 14 || Math.hypot(map.getCenter().lng - h.lng, map.getCenter().lat - h.lat) > .012
+    if (!away) arrived = true; else if (arrived || e.originalEvent) set({ hero: '' })
+  })
+  const chapter = (i: number, ms?: number) => { const c = CHAPTERS[i]; if (state.follow) follow(false); set({ chapter: i, hero: '', t: c.date, playing: false, base: 'sync', compare: null, panel: '', tramo: 0, layers: { ...state.layers, gfw: false, anp: !!c.layers?.includes('anp'), karst: !!c.layers?.includes('karst') } }); fly(c.cam, ms) }
+  const ui = mountUI(data, map, scene, { fly, chapter: (i) => chapter(i), follow, focus })
   subscribe((c) => { if (c.has('panel') && innerWidth > 1000 && !state.follow) map.easeTo({ padding: pad(), duration: calm ? 0 : 700 }) }); if (state.panel && innerWidth > 1000) map.jumpTo({ padding: pad() })
   if (innerWidth <= 760) map.once('idle', () => document.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show'))
   if (q.has('cap')) { ui.startStory(clamp(+q.get('cap')! - 1, 0, CHAPTERS.length - 1)); if (q.has('t')) set({ t: +q.get('t')! }) }
   if (q.has('cmp')) { const [a, b] = q.get('cmp')!.split(','); set({ compare: { before: a || '2019-12-12', after: b || LATEST } }) }
+  if (q.has('modelo')) { ui.closeCover(); focus(q.get('modelo')!, 1) }
   if (q.has('tren')) follow(true, false, q.get('tren')!.split(',').map(Number) as [number, number])
 
   let last = performance.now(), acc = 0

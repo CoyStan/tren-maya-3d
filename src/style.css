@@ -74,6 +74,8 @@ input[type=radio], input[type=checkbox] { accent-color: var(--teal); width: 16px
 #compare, #chase { position: absolute; z-index: 5; top: 74px; left: 50%; transform: translateX(-50%); background: var(--glass); border-radius: 6px; box-shadow: var(--shadow); display: flex; align-items: center; gap: 18px; padding: 9px 10px 9px 18px; white-space: nowrap } #compare label { display: grid; grid-template-columns: auto auto; column-gap: 8px; align-items: center } #compare b { font: 600 15px/1.2 var(--serif) } #compare select, .filters select { border: 1px solid #cdbf9f; border-radius: 3px; background: #fffdf7; padding: 4px 6px; font-size: 13px } #compare small { grid-column: 1 / -1; color: var(--mute); font-size: 11.5px; min-height: 17px }
 #chase { gap: 14px; font-size: 13px } #chase b { font: 600 15px/1 var(--serif) } #chase button:not(.ico) { color: var(--teal); font-weight: 560 } #chasekm { font-variant-numeric: tabular-nums; min-width: 190px } .dot { width: 9px; height: 9px; border-radius: 50%; background: #19a59b; box-shadow: 0 0 0 4px rgba(25, 165, 155, .22) }
 
+#caption { position: absolute; z-index: 4; top: 78px; left: 20px; width: 366px; display: flex; gap: 8px; align-items: flex-start; padding: 14px 10px 16px 20px; background: var(--glass); border-radius: 6px; box-shadow: var(--shadow); backdrop-filter: blur(12px) } #caption > div { flex: 1; min-width: 0 } #caption b { display: block; font: 600 20px/1.2 var(--serif); margin: 1px 0 7px; text-wrap: balance } #caption p:last-child { font-size: 13.5px; line-height: 1.5; text-wrap: pretty }
+
 /* fichas */
 #sheet { position: absolute; z-index: 5; right: 20px; top: 78px; bottom: calc(var(--tl) + 40px); width: 468px; display: flex; flex-direction: column; background: var(--ivory); border-radius: 6px; box-shadow: var(--shadow) } #sheet > header { padding: 18px 14px 12px 24px } #sheet h2 { font-size: 28px; margin-top: 2px } #sheet .scroll { padding: 4px 24px 26px } #sheet h3 { font: 600 17.5px/1.3 var(--serif); margin: 26px 0 8px }
 .list { list-style: none; padding: 0 } .list button { width: 100%; display: flex; gap: 16px; align-items: center; text-align: left; padding: 11px 6px; border-top: 1px solid var(--line) } .list button:hover { background: var(--paper) } .list b { font: 560 26px/1 var(--serif); width: 22px; color: var(--teal) } .list span { font: 560 16px/1.3 var(--serif) } .list small { display: block; font: 400 12.5px/1.4 var(--sans); color: var(--mute) }
@@ -94,7 +96,8 @@ table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-nu
 @media (max-height: 940px) and (min-width: 761px) { .layered:not(.sheeted) .maplibregl-ctrl-bottom-right { right: 268px !important } }
 #before .maplibregl-canvas { pointer-events: none }
 
-@media (max-width: 1240px) { .brand span { display: none } #timeline { grid-template-columns: 196px minmax(0, 1fr) } .phases { display: none } }
+@media (max-width: 1400px) { .brand span { display: none } }
+@media (max-width: 1240px) { #timeline { grid-template-columns: 196px minmax(0, 1fr) } .phases { display: none } }
 @media (min-width: 1280px) { .storying #compare { left: calc(50% + 60px) } }
 @media (max-width: 1279px) { .comparing #layers { display: none } .comparing.layered:not(.sheeted) .maplibregl-ctrl-bottom-right.maplibregl-ctrl-bottom-right { right: 12px !important } }
 @media (min-width: 1001px) and (max-width: 1279px) { .storying #compare { left: calc(50% + 193px) } }
@@ -107,6 +110,7 @@ table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-nu
   #layers { top: 98px; right: 8px; max-height: 60% } #story, #sheet { left: 8px; right: 8px; width: auto; top: auto; bottom: calc(var(--tl) + 14px) } #story { max-height: 41% } #sheet { height: 62%; bottom: calc(var(--tl) + 14px) } #story h2, #sheet h2 { font-size: 23px } #sheet .scroll { padding: 2px 18px 20px } #sheet > header { padding: 14px 10px 8px 18px }
   .facts dt { font-size: 17px } .rows > div { grid-template-columns: 104px 1fr }
   #compare { top: 98px; width: calc(100% - 16px); padding: 8px 4px 6px 12px; gap: 8px } #compare label { flex: 1; min-width: 0; grid-template-columns: 1fr } #compare select { width: 100%; min-width: 0 } #compare b { font-size: 13px } #compare small { white-space: normal; line-height: 1.25 } #swipe { top: 88px } #swipe span { top: 34% } .storying #swipe span { top: 21% }
+  .captioned #layers { display: none } #caption { top: 98px; left: 8px; right: 8px; width: auto; padding: 10px 6px 11px 14px } #caption b { font-size: 17px; margin-bottom: 4px } #caption p:last-child { font-size: 12.5px; line-height: 1.42 }
   #chase { top: 98px; width: calc(100% - 16px); gap: 10px; justify-content: space-between; padding-left: 14px } #chase b { display: none } #chasekm { min-width: 0; flex: 1; font-size: 12.5px } .following #layers, .sheeted .maplibregl-ctrl-bottom-right, .storying .maplibregl-ctrl-bottom-right { display: none }
   .maplibregl-ctrl-bottom-right .maplibregl-ctrl-group { display: none }
 }

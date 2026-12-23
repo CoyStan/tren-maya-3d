@@ -103,28 +103,48 @@ La zona kárstica es una envolvente de los accesos a cuevas y cenotes registrado
 
 ## 7. Modelos 3D
 
-Los 22 modelos se generan con código en `pipeline/models/` y se comprimen con Meshopt. Sus dimensiones parten de documentos de obra y de la planta visible en ortofoto.
+Hay 21 archivos GLB en dos grupos:
 
-| Modelo | Base | Interpretación |
+- **Doce modelos de detalle** hechos en Blender, en `public/models/blender/`. Se usa la versión ligera de cada uno, de 16 a 28 mil triángulos. Triángulos, peso y suma SHA-256 están en su `manifest.json`.
+- **Nueve modelos genéricos** hechos con código en `pipeline/models/`: vía, terraplén, viaducto, pilotes, cabezal, catenaria, estación tipo y puente de 1950.
+
+Cada ficha del sitio repite qué se construyó y qué es interpretación:
+
+| Modelo de detalle | Base | Interpretación |
 |---|---|---|
-| Tren X'Trapolis | Composición y colores publicados | Detalles de cabina e interior |
-| Palenque, Teya, Chichén Itzá, Cancún | Planta en ortofoto y fotografías | Alturas y piezas menores |
-| Tulum | Diseño publicado por Aidia Studio | Interpretación de ese diseño |
-| Otras 29 estaciones | Un modelo tipo orientado a la vía | **No reproducen cada edificio** |
-| Puente Boca del Cerro | Armadura de 220 m, claros de 30, 160 y 30 m | Rasante a 17.4 m sobre el agua |
-| Puente de 1950 | Arco visible en fotografía e imagen | Secciones de las piezas |
-| Viaducto kárstico | Pilotes y trabes del Tramo 5 Sur | **Cenote ilustrativo**; gálibo de 12.6 m |
-| Monumentos | Dimensiones arqueológicas publicadas | Erosión y acabados |
+| Tren X'Trapolis, cuatro coches | Fotografías de trenes en servicio | La franja dorada. Mide 98 m; los coches publicados suman unos 102 m |
+| Viaducto del Tramo 5 Sur | Trabe cajón, pilas y pilotes, módulo de 80 m | **Cenote ilustrativo**, no una caverna concreta |
+| Puente Boca del Cerro | Ubicación y claros de 30, 160 y 30 m | **Arco blanco y doble vía. El puente construido es una armadura metálica verde** |
+| Estación Palenque | Plantas y cortes publicados | Jardines, bordes e interiores |
+| Estación Tulum | Diseño publicado por Aidia Studio en 2021 | **La estación abierta en 2024 tiene otra planta** |
+| Estación Cancún Aeropuerto | Andenes, columnas y extensión de la cubierta | Las dos alas en arco: la cubierta real es un solo plano |
+| Estación Mérida Teya | Vestíbulo, celosías, cuatro andenes y siete vías | Arcadas y arco del acceso: el portal real es liso |
+| Estación Chichén Itzá | Materiales y volumen general | Todo el edificio. Omite la pasarela de unos 111 m a los andenes |
+| El Castillo, Chichén Itzá | Planta y orientación de OSM, 91 peldaños por lado | Cuatro fachadas y almenas completas |
+| Templo de las Inscripciones | Nueve cuerpos, 27.2 m | Crestería restituida |
+| El Castillo, Tulum | Castillo y acantilado | El Templo del Dios del Viento está a 59 m; en el sitio, a unos 115 m |
+| Estructura II, Calakmul | Fotografías aéreas, unos 45 m de altura | Volumen, mascarones y estelas |
+
+Las otras 29 estaciones usan el modelo tipo, orientado a la vía. **No reproducen cada edificio.**
+
+**Cómo se colocan**
+
+- La posición y el rumbo salen de OSM. Palenque, Teya, Tulum, el puente y el viaducto se alinean con la vía. Cancún Aeropuerto y Chichén Itzá se separan del eje, como en el sitio. Los monumentos conservan su orientación real.
+- El relieve se nivela bajo cada modelo, salvo en el puente, y vuelve al terreno natural entre 45 y 120 m después. Sin ese ajuste, las celdas de 30 m dejarían edificios hundidos o flotando.
+- La rasante de la vía sube o baja cerca de estaciones, puente y viaducto para coincidir con los rieles del modelo.
+- En el viaducto, el corte del cenote se apoya sobre el terreno para que se vea por dentro. Por eso la vía pasa ahí a 26 m del suelo, más alta que en la obra, con rampas de 2.4 km. Sobre la caliza del modelo quedan 14 m.
+- Del puente Boca del Cerro no se dibujan el cañón, el agua ni la vegetación que trae el archivo: se usan el relieve y la imagen satelital.
+- El sol gira en cada modelo para iluminar la fachada principal. No corresponde a una hora concreta.
 
 **Otras convenciones de la escena**
 
 - De lejos, trenes y edificios se dibujan ampliados. Recuperan su escala al acercarse.
-- El relieve procede de un modelo global con celdas de unos 30 m. La altura del terraplén es aproximada.
+- El relieve procede de un modelo global con celdas de unos 30 m. La altura del terraplén es aproximada. Donde la vía corre en corte, el relieve se rebaja junto al eje para que la vía no quede enterrada; el ancho del corte es ilustrativo.
 - La posición, la frecuencia y la velocidad de los trenes son simuladas. No reflejan el horario real.
 
 ## 8. Precisiones
 
-- El puente ferroviario nuevo de Boca del Cerro es una **armadura metálica**. El arco que aparece en muchas fotografías es el puente de 1950.
+- El puente ferroviario nuevo de Boca del Cerro es una **armadura metálica**. El arco que aparece en muchas fotografías es el puente de 1950. El modelo 3D del puente nuevo también es un arco: es una interpretación de diseño y no reproduce la armadura.
 - Al 22 de diciembre de 2026 el transporte de carga no opera. Su inicio se reprogramó para enero de 2027.
 - Varios documentos oficiales se consultaron en copias alojadas por terceros. `SOURCES.md` lo indica en cada caso.
 
@@ -135,4 +155,4 @@ Los 22 modelos se generan con código en `pipeline/models/` y se comprimen con M
 - **Imagery**: Esri release dates differ from capture dates, and the comparator shows both. Sentinel-2 scenes were chosen for low cloud inside each frame, and NDVI is compared against a reference band 500 to 1,000 m away.
 - **Tree-cover loss**: Hansen/UMD v1.13, canopy of 30% or more, inside fixed bands. About 7,955 ha within 100 m of each side from 2019 to 2025. This includes fire, farming and other works, so it cannot be attributed to the railway alone.
 - **Comparing figures**: official, independent and own figures measure different things over different periods. A gap between them is not by itself evidence of wrongdoing or error.
-- **Models**: 29 of the 34 stations use one generic model. The cenote under the viaduct is illustrative. The karst overlay is an envelope of mapped entrances, not the true extent of the caves. Train positions and speeds are simulated.
+- **Models**: twelve detailed Blender models plus nine generic ones. 29 of the 34 stations use one generic model. Several detailed models are interpretations. The new Boca del Cerro bridge is shown as a white double-track arch, but the built bridge is a green steel truss. Tulum station shows the 2021 design by Aidia Studio, not the station that opened in 2024. The Chichén Itzá station is an architectural interpretation. The cenote under the viaduct is illustrative and stands above ground, so the track there is higher than in reality. Terrain is levelled under each model except the bridge and lowered where the track runs in a cutting, and the sun turns to light each main facade. The karst overlay is an envelope of mapped entrances, not the true extent of the caves. Train positions and speeds are simulated.

@@ -40,7 +40,7 @@ void main() {
   #include <colorspace_fragment>
 }`
 export interface Ribbon { group: THREE.Group; line: THREE.ShaderMaterial[]; clear: THREE.ShaderMaterial; place: (ox: number, oy: number) => void }
-export function ribbon(paths: Path[]): Ribbon {
+export function ribbon(paths: Path[], water: (p: Path, s: number) => boolean): Ribbon {
   const group = new THREE.Group(), line: THREE.ShaderMaterial[] = [], meshes: { m: THREE.Object3D; x: number; y: number }[] = []
   const uni = () => ({ uT: { value: 0 }, uOpacity: { value: 1 }, uPx: { value: 7 }, uMpp: { value: 1 }, uWc: { value: 1 }, uMeters: { value: 0 }, uDash: { value: 1000 }, uUseGround: { value: 0 }, uBias: { value: 0 }, uDim: { value: 1 } })
   // lista opaca con mezcla propia: se dibuja antes que los modelos y nunca los tapa
@@ -56,7 +56,7 @@ export function ribbon(paths: Path[]): Ribbon {
     })
     const g = new THREE.BufferGeometry(), A = (n: string, a: Float32Array, s: number) => g.setAttribute(n, new THREE.BufferAttribute(a, s)); A('position', pos, 3); A('tangent3', tan, 3); A('side', side, 1); A('dist', dist, 1); A('dates', dates, 4); A('ground', gr, 1); g.setIndex(ind)
     const mat = new THREE.ShaderMaterial({ uniforms: uni(), vertexShader: VERT, fragmentShader: FRAG, ...blend, depthTest: false }); line.push(mat)
-    const mesh = new THREE.Mesh(g, mat), cl = new THREE.Mesh(g, clear); mesh.renderOrder = -8; cl.renderOrder = -9; mesh.frustumCulled = cl.frustumCulled = false; mesh.name = 'line'; cl.name = 'clear'; group.add(mesh, cl)
+    const mesh = new THREE.Mesh(g, mat), dry = new THREE.BufferGeometry(), cl = new THREE.Mesh(dry, clear); for (const [k, a] of Object.entries(g.attributes)) dry.setAttribute(k, a); dry.setIndex(ind.filter((_, i) => { const j = Math.floor(i / 6); return !water(p, ((idx[j] + idx[j + 1]) / 2) * p.step) })); mesh.renderOrder = -8; cl.renderOrder = -9; mesh.frustumCulled = cl.frustumCulled = false; mesh.name = 'line'; cl.name = 'clear'; group.add(mesh, cl)
     for (const o of [mesh, cl]) meshes.push({ m: o, x: p.x[0], y: p.y[0] })
   }
   return { group, line, clear, place: (ox, oy) => { for (const q of meshes) q.m.position.set((q.x - ox) * C, 0, (q.y - oy) * C) } }

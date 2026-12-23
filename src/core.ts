@@ -1,5 +1,6 @@
 import type { FeatureCollection } from 'geojson'
 import type { T2 } from './data/content'
+import { HEROES, graded, toLocal } from './data/heroes'
 
 export const C = 40075016.68557849 // circunferencia mercator: las unidades de escena son "metros mercator"
 export const mx = (lng: number) => (lng + 180) / 360
@@ -19,22 +20,25 @@ export interface Scene { tag: string; date: string; image: string; ndviCorridor:
 export interface Site { id: string; es: string; en: string; tramo: number; center: [number, number]; bbox: number[]; scenes: Scene[] }
 export interface CorridorTramo { tramo: number; km: number; buffers: Record<string, { area: number; forest2000: number; years: number[] }>; clearedYearByKm: number[] }
 export interface Path { id: number; km: number; n: number; step: number; x: Float64Array; y: Float64Array; deck: Float32Array; ground: Float32Array; bridge: Uint8Array; dates: Float32Array; double: boolean; offset: number; electric: (km: number) => boolean; stations: { id: string; km: number }[] }
-export interface Data { paths: Path[]; stations: Station[]; corridor: CorridorTramo[]; sites: Site[]; total: number; anp: FeatureCollection; cenotes: FeatureCollection; karst: FeatureCollection; states: FeatureCollection }
+export interface Data { paths: Path[]; stations: Station[]; corridor: CorridorTramo[]; sites: Site[]; total: number; cuts: [number, number, number][]; anp: FeatureCollection; cenotes: FeatureCollection; karst: FeatureCollection; states: FeatureCollection }
 
 const get = async (f: string) => { const r = await fetch(`${base}data/${f}`); if (!r.ok) throw new Error(`${f}: ${r.status}`); return r.json() }
 // Ventana de desmonte por tramo cuando Hansen no muestra una señal clara en ese kilometro (interpolacion editorial, ver METHODOLOGY)
 const WINDOW: Record<string, [number, number]> = { 1: [2020.5, 2021.9], 2: [2020.5, 2022.2], 3: [2020.7, 2021.9], 4: [2020.45, 2022.3], '5n': [2021.4, 2022.4], '5s': [2022.2, 2023.1], 6: [2022.7, 2023.7], 7: [2022.6, 2023.8] }
-const MODELED = new Set(['palenque', 'merida-teya', 'chichen-itza', 'cancun-aeropuerto', 'tulum'])
+const LEVEL = new Set(['chichen-itza', 'cancun-aeropuerto']) // estaciones de detalle separadas del eje: solo se nivela la via
 
 export async function loadData(): Promise<Data> {
   const [route, stations, corridor, ev, anp, cenotes, karst, states] = await Promise.all(['route.json', 'stations.json', 'corridor.json', 'satellite_evidence.json', 'anp.geojson', 'cenotes.geojson', 'karst.geojson', 'states.geojson'].map(get))
   const open = new Map((stations as Station[]).map((s) => [s.id, yearOf(s.open)]))
-  let offset = 0
+  let offset = 0; const cuts: Data['cuts'] = [] // puntos donde la via corre en corte: longitud, latitud y cota del fondo
   const paths: Path[] = route.map((t: any) => {
     const n = t.pts.length, x = new Float64Array(n), y = new Float64Array(n), dates = new Float32Array(n * 4), deck = Float32Array.from(t.deck as number[]), ground = Float32Array.from(t.ground as number[])
     t.pts.forEach((p: number[], i: number) => { x[i] = mx(p[0]); y[i] = my(p[1]) })
-    for (const s of t.stations) if (MODELED.has(s.id)) for (let i = 0; i < n; i++) { const w = 1 - smooth(180, 700, Math.abs(i * t.step - s.km * 1000)); if (w > 0) deck[i] = deck[i] * (1 - w) + (ground[Math.min(n - 1, Math.round((s.km * 1000) / t.step))] + 1.05) * w }
-    if (t.id === 5) { let b = 0, bd = 1e9; for (let i = 0; i < n; i++) { const q = Math.hypot(x[i] - mx(-87.334), y[i] - my(20.405)); if (q < bd && t.bridge[i] === '1') { bd = q; b = i } } for (let i = 0; i < n; i++) { const w = 1 - smooth(120, 800, Math.abs(i - b) * t.step); deck[i] = deck[i] * (1 - w) + (ground[b] + 12.6) * w } } // la seccion tipo karstica necesita 12.6 m de galibo
+    for (let i = 0; i < n; i++) ground[i] = graded(t.pts[i][0], t.pts[i][1], ground[i])
+    const level = (at: number, z: number, flat: number, soft: number) => { for (let i = 0; i < n; i++) { const w = 1 - smooth(flat, flat + soft, Math.abs(i - at) * t.step); if (w > 0) deck[i] = deck[i] * (1 - w) + z * w } }
+    for (const s of t.stations) if (LEVEL.has(s.id)) level((s.km * 1000) / t.step, ground[Math.min(n - 1, Math.round((s.km * 1000) / t.step))] + 1.05, 180, 520)
+    for (const h of HEROES) if (h.rail) { let at = -1, bd = 60; for (let i = 0; i < n; i++) { const d = Math.hypot(...toLocal(h, t.pts[i][0], t.pts[i][1])); if (d < bd) { bd = d; at = i } } if (at >= 0) level(at, h.base + h.rail, 190, h.rail > 20 && h.grade ? 2400 : 520) } // la rasante llega a la cabeza de riel de cada modelo
+    for (let i = 0; i < n; i++) if (t.bridge[i] !== '1' && ground[i] > deck[i] - .95) { ground[i] = deck[i] - 1.2; cuts.push([t.pts[i][0], t.pts[i][1], ground[i]]) }
     const years = corridor.tramos.find((c: CorridorTramo) => c.tramo === t.id).clearedYearByKm as number[]
     const opAt = (km: number) => { for (let i = 1; i < t.stations.length; i++) if (km <= t.stations[i].km + 1e-6 || i === t.stations.length - 1) return Math.max(open.get(t.stations[i - 1].id)!, open.get(t.stations[i].id)!); return T1 }
     const kmClear = years.map((yr, k) => {
@@ -51,7 +55,7 @@ export async function loadData(): Promise<Data> {
       electric: (km) => t.id === 4 || t.id === 5 || t.id === 6 || (t.id === 3 && km > 90) || (t.id === 7 && km < 22) }
     offset += t.km; return p
   })
-  return { paths, stations, corridor: corridor.tramos, sites: ev.sites, total: offset, anp, cenotes, karst, states }
+  return { paths, stations, corridor: corridor.tramos, sites: ev.sites, total: offset, cuts, anp, cenotes, karst, states }
 }
 
 export interface Pose { x: number; y: number; z: number; ground: number; bridge: number; dx: number; dy: number; dz: number; path: Path; i: number }
@@ -66,8 +70,8 @@ export function sample(p: Path, s: number): Pose {
 export function chain(d: Data, km: number): [Path, number] { const p = d.paths.findLast((q) => km >= q.offset) ?? d.paths[0]; return [p, (km - p.offset) * 1000] }
 
 export type Base = 'actual' | '2019' | 'sync' | 'papel'
-export interface State { t: number; playing: boolean; speed: number; lang: 0 | 1; base: Base; layers: Record<'gfw' | 'anp' | 'karst' | 'trenes', boolean>; gfwYear: number; compare: { before: string; after: string } | null; tramo: number; chapter: number; follow: boolean; panel: string }
-export const state: State = { t: T1, playing: false, speed: 1, lang: 0, base: 'sync', layers: { gfw: false, anp: false, karst: false, trenes: true }, gfwYear: 0, compare: null, tramo: 0, chapter: -1, follow: false, panel: '' }
+export interface State { t: number; playing: boolean; speed: number; lang: 0 | 1; base: Base; layers: Record<'gfw' | 'anp' | 'karst' | 'trenes', boolean>; gfwYear: number; compare: { before: string; after: string } | null; tramo: number; chapter: number; follow: boolean; panel: string; hero: string }
+export const state: State = { t: T1, playing: false, speed: 1, lang: 0, base: 'sync', layers: { gfw: false, anp: false, karst: false, trenes: true }, gfwYear: 0, compare: null, tramo: 0, chapter: -1, follow: false, panel: '', hero: '' }
 type Fn = (changed: Set<keyof State>) => void
 const subs: Fn[] = []; let pending: Set<keyof State> | null = null
 export const subscribe = (f: Fn) => void subs.push(f)
