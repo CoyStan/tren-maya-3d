@@ -1,6 +1,6 @@
 import { addProtocol, AttributionControl, Map as MlMap, NavigationControl, ScaleControl, setWorkerUrl, type LayerSpecification, type StyleSpecification } from 'maplibre-gl'
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
-import { latOf, lngOf, mx, my, smooth, state, subscribe, yearOf, type Data } from './core'
+import { isSmall, latOf, lngOf, mx, my, smooth, state, subscribe, yearOf, type Data } from './core'
 import { HEROES, graded } from './data/heroes'
 import type { Scene3D } from './three/scene'
 
@@ -83,7 +83,7 @@ const gfwUrl = () => { const [a, b] = state.gfwYear ? [state.gfwYear, state.gfwY
 
 export function createMap(el: HTMLElement, data: Data, view: { center: [number, number]; zoom: number; pitch: number; bearing: number }) {
   cuts = data.cuts
-  const map = new MlMap({ container: el, style: style(data), ...view, minZoom: 5.2, maxZoom: 21.5, maxPitch: 82, maxBounds: [[-98, 13.5], [-80.5, 25.5]], attributionControl: false, canvasContextAttributes: { antialias: true, powerPreference: 'high-performance' }, pixelRatio: Math.min(devicePixelRatio, 2), fadeDuration: 250, hash: false })
+  const map = new MlMap({ container: el, style: style(data), ...view, minZoom: 5.2, maxZoom: 21.5, maxPitch: 82, maxBounds: isSmall() ? [[-98, 12], [-80.5, 27]] : [[-98, 13.5], [-80.5, 25.5]], attributionControl: false, canvasContextAttributes: { antialias: true, powerPreference: 'high-performance' }, pixelRatio: Math.min(devicePixelRatio, 2), fadeDuration: 250, hash: false })
   map.addControl(new AttributionControl({ compact: true }), 'bottom-right'); map.addControl(new NavigationControl({ visualizePitch: true }), 'bottom-right'); map.addControl(new ScaleControl({ unit: 'metric', maxWidth: 110 }), 'bottom-right')
   return map
 }
@@ -110,7 +110,7 @@ export function attach(map: MlMap, scene: Scene3D) {
 
 /** Mapa ANTES del comparador: solo imagen y relieve, sincronizado con el principal. */
 export class Before {
-  map: MlMap | null = null; id = 0; private sync = () => { const m = this.main; this.map?.jumpTo({ center: m.getCenter(), zoom: m.getZoom(), bearing: m.getBearing(), pitch: m.getPitch() }) }
+  map: MlMap | null = null; id = 0; private sync = () => { const m = this.main; this.map?.jumpTo({ center: m.getCenter(), zoom: m.getZoom(), bearing: m.getBearing(), pitch: m.getPitch(), padding: m.getPadding() }) }
   constructor(private main: MlMap, private el: HTMLElement) {}
   show(date: string): void {
     const w = WAYBACK.find((x) => x.date === date) ?? WAYBACK[0]; const src = wbSource(w)

@@ -12,6 +12,10 @@ export const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b
 export const smooth = (a: number, b: number, v: number) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }
 export const base = import.meta.env.BASE_URL
 
+/** Telefono: en vertical, o apaisado con poca altura. Debe coincidir con la consulta de style.css. */
+export const SMALL = matchMedia('(max-width: 767px), (max-width: 960px) and (max-height: 500px)')
+export const isSmall = () => SMALL.matches
+
 export const T0 = 2018.917, T1 = 2026.97
 export const yearOf = (iso: string) => { const d = new Date(iso + 'T12:00:00Z'), y = d.getUTCFullYear(); return y + (d.getTime() - Date.UTC(y, 0, 1)) / (Date.UTC(y + 1, 0, 1) - Date.UTC(y, 0, 1)) }
 

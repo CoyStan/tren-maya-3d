@@ -93,7 +93,7 @@ table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-nu
 
 /* controles del mapa */
 .maplibregl-ctrl-bottom-right { bottom: calc(var(--tl) + 28px) !important; right: 12px !important; transition: opacity .3s; z-index: 2 } .maplibregl-ctrl-group { background: var(--glass) !important; border-radius: 6px !important; box-shadow: var(--shadow) !important } .maplibregl-ctrl-scale { background: rgba(250, 246, 236, .8) !important; border-color: var(--ink) !important; font: 11px var(--sans) } .maplibregl-ctrl-attrib { font: 11px var(--sans) } .sheeted .maplibregl-ctrl-bottom-right { right: 492px !important }
-@media (max-height: 940px) and (min-width: 761px) { .layered:not(.sheeted) .maplibregl-ctrl-bottom-right { right: 268px !important } }
+@media (max-height: 940px) and (min-width: 768px) { .layered:not(.sheeted) .maplibregl-ctrl-bottom-right { right: 268px !important } }
 #before .maplibregl-canvas { pointer-events: none }
 
 @media (max-width: 1400px) { .brand span { display: none } }
@@ -101,17 +101,70 @@ table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-nu
 @media (min-width: 1280px) { .storying #compare { left: calc(50% + 60px) } }
 @media (max-width: 1279px) { .comparing #layers { display: none } .comparing.layered:not(.sheeted) .maplibregl-ctrl-bottom-right.maplibregl-ctrl-bottom-right { right: 12px !important } }
 @media (min-width: 1001px) and (max-width: 1279px) { .storying #compare { left: calc(50% + 193px) } }
-@media (min-width: 761px) and (max-width: 1000px) { .comparing #story { top: 146px; max-height: calc(100% - 146px - var(--tl) - 40px) } }
-@media (max-width: 760px) {
-  :root { --tl: 122px }
-  #top { height: 88px; flex-wrap: wrap; gap: 0 12px; padding: 0 0 0 14px; align-content: center } .brand { height: 44px; align-items: center } .tools { margin-left: auto; padding-right: 14px; order: 1 } #top nav { order: 2; width: 100%; overflow-x: auto; scrollbar-width: none; margin: 0 } #top nav button { padding: 8px 11px; font-size: 13.5px } #top nav button:first-child { padding-left: 0 }
-  #intro { inset: 88px 0 0 0; background: linear-gradient(to top, rgba(22, 17, 8, .9), rgba(22, 17, 8, .62) 52%, transparent 86%) } .cover { padding: 0 20px 34px } .cover h1 { font-size: 66px; margin: 6px 0 14px } .cover .lede { font-size: 17px } .go button { flex: 1 1 40% } .go .primary { flex-basis: 100% }
-  #timeline { left: 8px; right: 8px; bottom: 8px; display: block; padding: 8px 14px 4px 26px } .ctl { display: flex; margin-left: -14px } .play { width: 36px; height: 36px; flex: none } .play svg { width: 20px; height: 20px } .when { flex: 1; min-width: 0 } .when small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block } .when output { font-size: 18px } .when output span { font-size: 15px } .speed { width: 124px } .track { height: 70px } .marks { height: 16px } .lanes { height: 34px } .axis { font-size: 10.5px } .lanes ul { font-size: 6px; left: -13px }
-  #layers { top: 98px; right: 8px; max-height: 60% } #story, #sheet { left: 8px; right: 8px; width: auto; top: auto; bottom: calc(var(--tl) + 14px) } #story { max-height: 41% } #sheet { height: 62%; bottom: calc(var(--tl) + 14px) } #story h2, #sheet h2 { font-size: 23px } #sheet .scroll { padding: 2px 18px 20px } #sheet > header { padding: 14px 10px 8px 18px }
-  .facts dt { font-size: 17px } .rows > div { grid-template-columns: 104px 1fr }
-  #compare { top: 98px; width: calc(100% - 16px); padding: 8px 4px 6px 12px; gap: 8px } #compare label { flex: 1; min-width: 0; grid-template-columns: 1fr } #compare select { width: 100%; min-width: 0 } #compare b { font-size: 13px } #compare small { white-space: normal; line-height: 1.25 } #swipe { top: 88px } #swipe span { top: 34% } .storying #swipe span { top: 21% }
-  .captioned #layers { display: none } #caption { top: 98px; left: 8px; right: 8px; width: auto; padding: 10px 6px 11px 14px } #caption b { font-size: 17px; margin-bottom: 4px } #caption p:last-child { font-size: 12.5px; line-height: 1.42 }
-  #chase { top: 98px; width: calc(100% - 16px); gap: 10px; justify-content: space-between; padding-left: 14px } #chase b { display: none } #chasekm { min-width: 0; flex: 1; font-size: 12.5px } .following #layers, .sheeted .maplibregl-ctrl-bottom-right, .storying .maplibregl-ctrl-bottom-right { display: none }
-  .maplibregl-ctrl-bottom-right .maplibregl-ctrl-group { display: none }
+@media (min-width: 768px) and (max-width: 1000px) { .comparing #story { top: 146px; max-height: calc(100% - 146px - var(--tl) - 40px) } }
+/* telefono: el mapa manda. Arriba, titulo y secciones; abajo, una sola barra de 54 px y, sobre ella, el recorrido o lo elegido.
+   La consulta debe coincidir con SMALL en core.ts */
+.rate, .more, #mini { display: none }
+@media (max-width: 767px), (max-width: 960px) and (max-height: 500px) {
+  :root { --st: env(safe-area-inset-top, 0px); --sb: env(safe-area-inset-bottom, 0px); --edge: max(14px, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)); --top: calc(78px + var(--st)); --tl: calc(54px + var(--sb)); --pb: 0px; --rule: 0 -1px 0 var(--line) }
+  html, body { height: 100%; height: 100dvh; background: var(--ivory); overscroll-behavior: none } body { position: relative }
+  button, select { touch-action: manipulation; -webkit-tap-highlight-color: transparent } .ico { width: 44px; height: 44px }
+
+  #top { height: var(--top); padding: var(--st) var(--edge) 0; display: grid; grid-template: 44px 34px / minmax(0, 1fr) auto; gap: 0; background: var(--ivory); backdrop-filter: none }
+  .brand b { font-size: clamp(17px, 5.2vw, 20px) } .tools { grid-area: 1 / 2; display: flex; align-items: center; gap: 8px } .caps, .lang { position: relative; height: 32px; align-items: center } .caps::after, .lang::after { content: ''; position: absolute; inset: -6px -4px }
+  .lang { overflow: visible } .lang span { height: 30px; line-height: 30px; padding: 0 9px } .lang span:first-child { border-radius: 3px 0 0 3px } .lang span:last-child { border-radius: 0 3px 3px 0 }
+  .caps { display: flex; gap: 6px; padding: 0 10px 0 8px; border: 1px solid var(--line); border-radius: 4px; font-size: 13px; font-weight: 600 } .caps svg { width: 18px; height: 18px } .caps[aria-expanded=true] { background: var(--paper) }
+  #top nav { grid-area: 2 / 1 / auto / -1; display: flex; justify-content: space-between; gap: 0; margin: 0 -4px; overflow-x: auto; scrollbar-width: none } #top nav::-webkit-scrollbar { display: none } #top nav button { flex: none; height: 34px; padding: 0 4px; font-size: clamp(11.25px, 3.15vw, 14px); letter-spacing: -.012em }
+
+  #intro { inset: auto 0 var(--tl); display: block; background: var(--ivory); box-shadow: var(--rule); pointer-events: auto } .cover { position: relative; width: auto; padding: 7px var(--edge) 6px; color: var(--ink) }
+  .cover h1 { margin: 0; padding-right: 34px; font-size: 17px; font-weight: 580; line-height: 1.25; letter-spacing: -.01em; white-space: normal } .cover .fine { margin: 1px 0 0; line-height: 1.35 !important; color: var(--mute) } .cover .ico { position: absolute; top: 0; right: calc(var(--edge) - 12px) }
+  .go { flex-wrap: nowrap; gap: 8px; margin-top: 7px } .go button { flex: 1; height: 39px; padding: 0; border-color: #cdbf9f } .go .primary { background: var(--teal); border-color: var(--teal); color: #fff }
+  .intro #timeline, .intro .maplibregl-ctrl-bottom-right { opacity: 1; pointer-events: auto }
+
+  #timeline { inset: auto 0 0; height: var(--tl); padding: 0 var(--edge) var(--sb); display: grid; grid-template: 54px / 38px auto minmax(0, 1fr) 42px 30px; gap: 0 10px; border-radius: 0; background: var(--ivory); box-shadow: var(--rule); backdrop-filter: none }
+  .ctl { display: contents } .speed, .phases, .when small, .marks, .axis, .lanes ul { display: none } .ctl > *, .track { grid-row: 1 }
+  .play { width: 38px; height: 38px; position: relative } .play::after { content: ''; position: absolute; inset: -4px } .play svg { width: 21px; height: 21px } .when { min-width: 62px } .when output { font-size: 15.5px } .when output span { font-size: 15.5px }
+  .track { grid-column: 3; height: 54px; margin: 0 6px } .lanes { position: absolute; inset: 22px 0; height: 10px } .lanes canvas { border-radius: 5px } #scrub { inset: 0; height: 100%; touch-action: none } .cursor { top: 17px; bottom: 17px; background: none } .cursor::before { box-sizing: border-box; top: 0; left: -9px; width: 20px; height: 20px }
+  .rate { display: block; grid-column: 4; height: 32px; border: 1px solid var(--line); border-radius: 4px; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; position: relative } .rate::after { content: ''; position: absolute; inset: -6px -3px } .more { display: grid; place-items: center; grid-column: 5; width: 36px; height: 44px; margin-left: -4px; color: var(--mute) } .more svg { width: 20px; height: 20px }
+  .tl-open #timeline { height: auto; grid-template-rows: 58px 132px auto; z-index: 7; border-radius: 14px 14px 0 0; box-shadow: 0 -10px 34px -10px rgba(30, 22, 8, .45) } .tl-open .when { grid-column: 2 / 4 } .tl-open .when small, .tl-open .marks, .tl-open .axis { display: block } .tl-open .when small { min-height: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis } .tl-open .when output { font-size: 18px }
+  .tl-open .track { grid-area: 2 / 1 / auto / -1; height: 132px; margin: 0 4px 0 20px } .tl-open .marks { height: 22px } .tl-open .lanes { position: relative; inset: auto; height: 88px } .tl-open .lanes canvas { border-radius: 2px } .tl-open .lanes ul { display: grid; font-size: 10px } .tl-open #scrub { top: 22px; height: 110px } .tl-open .cursor { top: 14px; bottom: 20px; background: var(--ink) } .tl-open .cursor::before { top: -4px; left: -8px; width: 18px; height: 18px } .tl-open .axis { font-size: 11px }
+  .tl-open .phases { display: block; grid-area: 3 / 1 / auto / -1; padding: 8px 0 14px; font-size: 13px }
+
+  /* barra plegada: recorrido, ficha o seguimiento */
+  #story:not(.open), #mini, #chase { position: absolute; z-index: 4; inset: auto 0 var(--tl); width: auto; max-height: none; transform: none; display: flex; flex-direction: row; align-items: center; gap: 0; height: calc(46px + var(--pb)); padding: 0 calc(var(--edge) - 12px) var(--pb); border-radius: 0; background: var(--ivory); box-shadow: var(--rule); backdrop-filter: none }
+  #story:not(.open) { height: calc(54px + var(--pb)) }
+  .tap { flex: 1; min-width: 0; height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; align-content: center; gap: 1px 10px; text-align: left; touch-action: none } .tap b { font: 600 16px/1.25 var(--serif); letter-spacing: -.012em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis } #story .tap b { grid-column: 1 / -1; font-size: clamp(14.5px, 4.1vw, 17px) } .tap .eyebrow { line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+  .cue { display: flex; align-items: center; gap: 3px; color: var(--teal); font-size: 13px; font-weight: 600; line-height: 1.2 } .cue svg { width: 16px; height: 16px } #mini .tap { padding-left: 12px } #mini .tap b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 1.15; white-space: normal; text-wrap: balance }
+  #chase { gap: 11px; padding-left: calc(var(--edge) + 4px) } #chase b { display: none } #chasekm { flex: 1; min-width: 0; font-size: 13px } #chase button:not(.ico) { height: 44px; padding: 0 4px }
+
+  /* hojas */
+  #story.open, #sheet, #caption, #layers { z-index: 7; inset: auto 0 0; width: auto; height: auto; max-height: 58%; max-height: 58dvh; padding: 0 0 var(--sb); display: flex; flex-direction: column; border-radius: 14px 14px 0 0; background: var(--ivory); box-shadow: 0 -10px 34px -10px rgba(30, 22, 8, .45); backdrop-filter: none; animation: alza .3s cubic-bezier(.2, .8, .2, 1) }
+  #story.open { max-height: 55%; max-height: 55dvh }
+  #story > header, #sheet > header, #layers > header { position: relative; flex: none; align-items: center; padding: 16px calc(var(--edge) - 8px) 2px calc(var(--edge) + 4px); touch-action: none } #story > header .eyebrow { padding: 0; font-size: 13px } #story > header::before, #sheet > header::before, #layers > header::before, #caption::before { content: ''; position: absolute; top: 6px; left: 50%; width: 36px; height: 4px; margin-left: -18px; border-radius: 2px; background: #d3c6a6 }
+  #story h2, #sheet h2 { font-size: 23px } #sheet h2 { margin: 1px 0 4px } #story h2 { margin: 0 0 9px } .scroll, #sheet .scroll { padding: 2px calc(var(--edge) + 4px) 18px; overscroll-behavior: contain } #story .scroll > p { font-size: 16.5px; line-height: 1.5 } #sheet .scroll > p:not(.fine, .src, .chips) { font-size: 15px }
+  #story > footer { position: relative; flex: none; padding: 0 calc(var(--edge) - 8px) } #story > footer::before { content: ''; position: absolute; inset: auto 0 100%; height: 22px; margin-bottom: 1px; pointer-events: none; background: linear-gradient(to top, var(--ivory), rgba(250, 246, 236, 0)) } #story ol button { height: 44px; width: 30px } .scroll .src, #story .scroll > .src { font-size: 13px; line-height: 1.9 } .facts dt { font-size: 17.5px } .rows > div { grid-template-columns: 108px 1fr } .wide { min-height: 44px } .chips { gap: 8px } .chips button { padding: 8px 11px } .text { padding: 6px 0 } .list button { min-height: 52px }
+  #caption { flex-direction: row; padding: 20px calc(var(--edge) - 8px) calc(18px + var(--sb)) calc(var(--edge) + 4px); touch-action: none } #caption b { font-size: 21px } #caption p:last-child { font-size: 15px }
+  #layers { display: block; overflow: auto; overscroll-behavior: contain } #layers > header { display: flex; justify-content: space-between; position: sticky; top: 0; z-index: 1; background: var(--ivory) } #layers h2 { font-size: 21px } #layers .toggle { display: none } #layers .body { padding: 2px calc(var(--edge) + 4px) 10px } #layers label { min-height: 42px; font-size: 15px } #layers label small { font-size: 12.5px } #layers .years button { min-height: 38px; font-size: 13px } .sheeted #layers { opacity: 1; pointer-events: auto }
+  .filters select { font-size: 16px }
+
+  /* antes y despues: las fechas sustituyen a las secciones y la linea de tiempo se retira */
+  body.comparing { --top: calc(92px + var(--st)); --tl: 0px; --pb: var(--sb) } .comparing #timeline, .comparing #top nav { display: none } .comparing #top { height: calc(44px + var(--st)); border: 0 } body.comparing #story { top: auto }
+  #compare { z-index: 6; inset: calc(44px + var(--st)) 0 auto; transform: none; height: 48px; gap: 10px; padding: 0 calc(var(--edge) - 12px) 4px var(--edge); border-radius: 0; background: var(--ivory); border-bottom: 1px solid var(--line); box-shadow: none; white-space: nowrap } body.storying #compare { left: 0 }
+  #compare label { flex: 1; min-width: 0; grid-template-columns: auto 1fr; column-gap: 7px } #compare b { font: 500 13px/1 var(--sans); color: var(--mute) } #compare small { line-height: 1.2; min-height: 14px; overflow: hidden; text-overflow: ellipsis }
+  #compare select { appearance: none; width: auto; min-width: 0; justify-self: start; border: 0; border-radius: 0; padding: 3px 17px 3px 0; font: 600 16px/1.2 var(--serif); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5L6 8l3.5-3.5' fill='none' stroke='%230b6a66' stroke-width='1.7'/%3E%3C/svg%3E") right center / 12px no-repeat }
+  #swipe { top: var(--top) } #swipe span { top: 52% }
+
+  .maplibregl-ctrl-bottom-right.maplibregl-ctrl-bottom-right.maplibregl-ctrl-bottom-right { right: env(safe-area-inset-right, 0px) !important; bottom: var(--covered, 54px) !important } .maplibregl-ctrl-bottom-right .maplibregl-ctrl { margin: 0 6px 6px 0 } .maplibregl-ctrl-bottom-right .maplibregl-ctrl-group, .raised .maplibregl-ctrl-scale { display: none }
 }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important } }
+/* pantallas muy angostas o bajas */
+@media (max-width: 350px) { #top nav { mask-image: linear-gradient(to left, transparent, #000 26px); padding-right: 22px } #story .cue { font-size: 0 } }
+@media (max-width: 767px) and (max-height: 600px) { #story.open { max-height: 68dvh } #story .scroll > p { font-size: 15.5px } }
+/* telefono apaisado: una sola fila arriba y las hojas a un lado */
+@media (min-width: 480px) and (max-width: 960px) and (max-height: 500px) {
+  :root { --top: calc(44px + var(--st)) } #top { grid-template: 44px / auto minmax(0, 1fr) auto; gap: 18px } #top nav { grid-area: 1 / 2; justify-content: flex-start; gap: 6px; margin: 0 } #top nav button { height: 44px; padding: 0 6px; font-size: 13px } .tools { grid-area: 1 / 3 }
+  .cover { display: flex; align-items: center; gap: 14px; padding-block: 7px } .cover .fine { display: none } .cover h1 { flex: 1; padding: 0 } .go { margin: 0; flex: 1.2 } .cover .ico { position: static }
+  #story.open, #sheet, #caption, #layers { right: auto; width: min(400px, 56%); max-height: calc(100% - var(--top)); border-radius: 0 14px 0 0; box-shadow: 14px 0 30px -14px rgba(30, 22, 8, .45) }
+  .tl-open .phases { columns: 2 }
+}
+@keyframes alza { from { transform: translateY(60%); opacity: .4 } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important } }
