@@ -3,7 +3,7 @@ import { num, tr, type Data } from '../core'
 
 const ink = '#6f6553', grid = '#e2d8c2'
 export const link = (k: string, txt?: string) => { const s = SOURCES[k]; return `<a href="${s.url}" target="_blank" rel="noopener" title="${s.title}">${txt ?? s.by}</a>` }
-export const sumYears = (d: Data, band: string, tramos: number[]) => { const out = Array(25).fill(0) as number[]; for (const c of d.corridor) if (tramos.includes(c.tramo)) c.buffers[band].years.forEach((v, i) => (out[i] += v)); return out }
+export const sumYears = (d: Data, band: string, tramos: number[]) => { if (tramos.length === d.corridor.length && d.corridorUnion?.[band]) return d.corridorUnion[band].years; const out = Array(25).fill(0) as number[]; for (const c of d.corridor) if (tramos.includes(c.tramo)) c.buffers[band].years.forEach((v, i) => (out[i] += v)); return out }
 
 /** Columnas de perdida arborea por año, 2016 a 2025; el periodo previo a la obra queda en tono neutro. */
 export function yearBars(d: Data, band: string, tramos: number[]) {
@@ -17,7 +17,7 @@ const SER: [string, string][] = [['#008f86', ''], ['#c4622d', ''], ['#6a5fa8', '
 /** Barras agrupadas: cifra oficial, evaluacion independiente y medicion propia. Cada fila conserva alcance y fecha. */
 export function accounts(d: Data) {
   const names = [tr(['Oficial (MIA o autorización)', 'Official (impact statement or permit)']), tr(['Evaluación independiente', 'Independent assessment']), tr(['Medición de este sitio, Hansen, 100 m por lado, 2019 a 2025', 'Measured here, Hansen, 100 m each side, 2019 to 2025'])], max = 2400
-  const rows = ACCOUNTS.map((a) => { const own = sumYears(d, '100', a.tramos).slice(18).reduce((p, c) => p + c, 0), vals: [number | null, string, string | null][] = [[a.official, tr(a.officialNote), a.src[0]], [a.indep, tr(a.indepNote), a.src[1]], [own, tr(['Pérdida de cobertura arbórea detectada, no atribuible solo al tren', 'Tree-cover loss detected, not attributable to the railway alone']), 'hansen']]
+  const rows = ACCOUNTS.map((a) => { const own = sumYears(d, '100', a.tramos).slice(18).reduce((p, c) => p + c, 0), vals: [number | null, string, string | null][] = [[a.official, tr(a.officialNote), a.src[0]], [a.indep, tr(a.indepNote), a.src[1]], [own, tr(['Pérdida de cobertura arbórea mapeada por cualquier causa. No prueba causalidad ni ilegalidad.', 'Mapped tree-cover loss from any cause. Not proof of causation or illegality.']), 'hansen']]
     return `<div class="acc"><h4>${tr(a.row)}</h4>${vals.map(([v, n, k], i) => `<div class="bar" ${v === null ? '' : `data-tip="${names[i]}: ${num(v, i < 2 && v % 1 ? 1 : 0)} ha"`}><span class="ln"><i style="width:${v === null ? 0 : (v / max) * 82}%;background:${SER[i][0]}"></i><b>${v === null ? `<span class="none">${tr(['sin dato', 'no figure'])}</span>` : num(v)}</b></span><small>${n}${k ? ` · ${link(k, tr(['fuente', 'source']))}` : ''}</small></div>`).join('')}</div>` }).join('')
   return `<ul class="legend">${names.map((n, i) => `<li><i style="background:${SER[i][0]}"></i>${n}</li>`).join('')}</ul>${rows}`
 }

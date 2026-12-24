@@ -22,9 +22,10 @@ export const yearOf = (iso: string) => { const d = new Date(iso + 'T12:00:00Z'),
 export interface Station { n: number; id: string; name: string; kind: 'estacion' | 'paradero'; tramos: number[]; open: string; lng: number; lat: number }
 export interface Scene { tag: string; date: string; image: string; ndviCorridor: number; ndviReference: number; item: string; cloudInFrame: number }
 export interface Site { id: string; es: string; en: string; tramo: number; center: [number, number]; bbox: number[]; scenes: Scene[] }
-export interface CorridorTramo { tramo: number; km: number; buffers: Record<string, { area: number; forest2000: number; years: number[] }>; clearedYearByKm: number[] }
+export interface CorridorBuffer { area: number; forest2000: number; years: number[] }
+export interface CorridorTramo { tramo: number; km: number; buffers: Record<string, CorridorBuffer>; clearedYearByKm: number[] }
 export interface Path { id: number; km: number; n: number; step: number; x: Float64Array; y: Float64Array; deck: Float32Array; ground: Float32Array; bridge: Uint8Array; dates: Float32Array; double: boolean; offset: number; electric: (km: number) => boolean; stations: { id: string; km: number }[] }
-export interface Data { paths: Path[]; stations: Station[]; corridor: CorridorTramo[]; sites: Site[]; total: number; cuts: [number, number, number][]; anp: FeatureCollection; cenotes: FeatureCollection; karst: FeatureCollection; states: FeatureCollection }
+export interface Data { paths: Path[]; stations: Station[]; corridor: CorridorTramo[]; corridorUnion?: Record<string, CorridorBuffer>; sites: Site[]; total: number; cuts: [number, number, number][]; anp: FeatureCollection; cenotes: FeatureCollection; karst: FeatureCollection; states: FeatureCollection }
 
 const get = async (f: string) => { const r = await fetch(`${base}data/${f}`); if (!r.ok) throw new Error(`${f}: ${r.status}`); return r.json() }
 // Ventana de desmonte por tramo cuando Hansen no muestra una señal clara en ese kilometro (interpolacion editorial, ver METHODOLOGY)
@@ -59,7 +60,7 @@ export async function loadData(): Promise<Data> {
       electric: (km) => t.id === 4 || t.id === 5 || t.id === 6 || (t.id === 3 && km > 90) || (t.id === 7 && km < 22) }
     offset += t.km; return p
   })
-  return { paths, stations, corridor: corridor.tramos, sites: ev.sites, total: offset, cuts, anp, cenotes, karst, states }
+  return { paths, stations, corridor: corridor.tramos, corridorUnion: corridor.union, sites: ev.sites, total: offset, cuts, anp, cenotes, karst, states }
 }
 
 export interface Pose { x: number; y: number; z: number; ground: number; bridge: number; dx: number; dy: number; dz: number; path: Path; i: number }

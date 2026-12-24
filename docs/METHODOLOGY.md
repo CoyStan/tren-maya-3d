@@ -102,9 +102,13 @@ Las imágenes tienen ajuste de tono para que se lean bien. El NDVI se calcula co
 
 Pérdida de 2019 a 2025 a 100 m por lado:
 
-| Tramo | 1 | 2 | 3 | 4 | 5 | 6 | 7 | Total |
+| Tramo | 1 | 2 | 3 | 4 | 5 | 6 | 7 | Corredor (unión) |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| Hectáreas | 547 | 1,166 | 577 | 659 | 1,081 | 2,084 | 1,841 | 7,955 |
+| Hectáreas | 547 | 1,166 | 577 | 659 | 1,081 | 2,084 | 1,841 | 7,860 |
+
+Pérdida de cobertura arbórea mapeada por cualquier causa. No prueba causalidad ni ilegalidad.
+
+**Corrección (2026-12-24):** el total del corredor se corrigió de 7,955 ha a 7,860 ha (1.2% menos) tras deduplicar ~18.2 km de derecho de vía compartido entre los Tramos 6 y 7 (Chetumal, ~15.9 km) y los Tramos 1 y 7 (Escárcega, ~2.3 km). Las cifras por tramo conservan el total individual de cada tramo, por lo que no deben sumarse entre sí para obtener el total del corredor.
 
 **Límites de la medición**
 
@@ -194,6 +198,6 @@ Las otras 29 estaciones usan el modelo tipo, orientado a la vía. **No reproduce
 - **Alignment**: shortest path over real OpenStreetMap tracks through each section's stations. The measured axis is 1,493.4 km against an official 1,554 km, because sidings, yards and second tracks are excluded.
 - **Dates**: opening dates are documented. Clearing dates come from the Hansen loss peak, or from an editorial window where the signal is unclear. The position within the year is illustrative. Embankment and track stages are interpolated and serve only as a visual aid.
 - **Imagery**: Esri Wayback publishes releases, not captures. All 200 releases from 2014 to 2026 were checked at ten sites, leaving 85 distinct images dated by acquisition (`SRC_DATE2`), 68 of them taken since 2014. Lists hold for each site's central point; away from it the comparator looks the date up again. Yearly EOX Sentinel-2 cloudless mosaics cover 2016 and 2018 to 2025. 2017 is omitted because its tiles over Mexico are blank. Mosaics from 2018 on are CC BY-NC-SA. Individual Sentinel-2 scenes were chosen for low cloud inside each frame, and NDVI is compared against a reference band 500 to 1,000 m away.
-- **Tree-cover loss**: Hansen/UMD v1.13, canopy of 30% or more, inside fixed bands. About 7,955 ha within 100 m of each side from 2019 to 2025. This includes fire, farming and other works, so it cannot be attributed to the railway alone.
+- **Tree-cover loss**: Hansen/UMD v1.13, canopy of 30% or more, inside fixed bands. Deduplicated corridor union: 7,860 ha within 100 m of each side from 2019 to 2025 (correction 2026-12-24: updated from 7,955 ha after deduplicating ~18.2 km of shared right of way between Sections 6 and 7 near Chetumal and Sections 1 and 7 near Escárcega). Mapped tree-cover loss from any cause. Not proof of causation or illegality.
 - **Comparing figures**: official, independent and own figures measure different things over different periods. A gap between them is not by itself evidence of wrongdoing or error.
 - **Models**: twelve detailed Blender models plus nine generic ones. 29 of the 34 stations use one generic model. Several detailed models are interpretations. The new Boca del Cerro bridge is shown as a white double-track arch, but the built bridge is a green steel truss. Tulum station shows the 2021 design by Aidia Studio, not the station that opened in 2024. The Chichén Itzá station is an architectural interpretation. The cenote under the viaduct is illustrative and stands above ground, so the track there is higher than in reality. Terrain is levelled under each model except the bridge and lowered where the track runs in a cutting, and the sun turns to light each main facade. The karst overlay is an envelope of mapped entrances, not the true extent of the caves. Train positions and speeds are simulated.

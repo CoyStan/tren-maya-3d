@@ -18,7 +18,7 @@ from pyproj import Transformer
 from rasterio.features import rasterize
 from rasterio.merge import merge
 from shapely.geometry import LineString, mapping
-from shapely.ops import transform
+from shapely.ops import transform, unary_union
 
 ROOT = Path(__file__).resolve().parents[1]; C, OUT = ROOT / ".cache", ROOT / "public/data"
 raw = json.loads((C / "route_raw.json").read_text())
@@ -86,10 +86,10 @@ def zonal(geom_ll):
     mf = m & F
     return dict(area=float(A[m].sum()), forest2000=float(A[mf].sum()), years=[float(A[mf & (L == y)].sum()) for y in range(1, 26)])
 
-BUF = [50, 100, 250, 1000]; corr = []; route = []
+BUF = [50, 100, 250, 1000]; corr = []; route = []; lines_u = []
 for t in raw:
     pts, length = S[t["id"]]
-    ln = LineString([(p[0], p[1]) for p in pts]); lu = transform(fwd, ln)
+    ln = LineString([(p[0], p[1]) for p in pts]); lu = transform(fwd, ln); lines_u.append(lu)
     res = {str(b): zonal(transform(inv, lu.buffer(b, cap_style=2))) for b in BUF}
     # ano de desmonte observado por kilometro: ano modal de perdida Hansen (2019..2025) a <=60 m del eje
     km = max(1, round(length / 1000)); obs = []
@@ -112,6 +112,8 @@ for t in raw:
         pts=[[round(p[0], 6), round(p[1], 6)] for p in pts], ground=[round(float(v), 1) for v in g], deck=[round(float(v), 1) for v in z], bridge="".join(str(int(b)) for b in br), stations=t["stations"]))
     y = res["100"]["years"]
     print(f"T{t['id']} franja 100 m: {res['100']['area']:.0f} ha, dosel2000 {res['100']['forest2000']:.0f}, perdida 2019-2025 {sum(y[18:]):.0f} ha", [round(v) for v in y[15:]], "km con desmonte observado", sum(o > 0 for o in obs), "/", km)
+union = {str(b): zonal(transform(inv, unary_union([lu.buffer(b, cap_style=2) for lu in lines_u]))) for b in BUF}
+union = {k: dict(area=round(v["area"], 1), forest2000=round(v["forest2000"], 1), years=[round(x, 1) for x in v["years"]]) for k, v in union.items()}
 (OUT / "route.json").write_text(json.dumps(route, separators=(",", ":")))
-(OUT / "corridor.json").write_text(json.dumps(dict(source="Hansen/UMD/Google/USGS/NASA GFC-2025-v1.13", canopyThreshold=30, buffersM=BUF, firstYear=2001, tramos=corr), separators=(",", ":")))
+(OUT / "corridor.json").write_text(json.dumps(dict(source="Hansen/UMD/Google/USGS/NASA GFC-2025-v1.13", canopyThreshold=30, buffersM=BUF, firstYear=2001, tramos=corr, union=union), separators=(",", ":")))
 print((OUT / "route.json").stat().st_size // 1024, "KB")

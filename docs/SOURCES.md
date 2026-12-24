@@ -120,7 +120,7 @@ Every source cited on the site, with its exact link and caveats. Accessed 22 Dec
   *ODbL 1.0. Datos colaborativos.*
 - **Global Forest Change v1.13, 2000 a 2025** · Hansen/UMD/Google/USGS/NASA · 2026
   <https://storage.googleapis.com/earthenginepartners-hansen/GFC-2025-v1.13/download.html>
-  *CC BY 4.0. Pérdida de dosel de cualquier causa.*
+  *CC BY 4.0. Pérdida de cobertura arbórea mapeada por cualquier causa. No prueba causalidad ni ilegalidad.*
 - **Teselas de pérdida de cobertura arbórea** · Global Forest Watch, WRI · 2026
   <https://www.globalforestwatch.org/>
   *Teselas dinámicas v1.13, dosel de 30% o más.*
