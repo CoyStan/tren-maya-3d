@@ -8,7 +8,7 @@
   "stats": {
     "km de vía": "1,554",
     "estaciones y paraderos": 34,
-    "versiones satelitales": 14
+    "capturas satelitales únicas": 85
   },
   "engine": "MapLibre GL JS + Three.js",
   "live_url": "https://coystan.github.io/tren-maya-3d/",
@@ -22,6 +22,7 @@
     "OpenStreetMap",
     "Esri World Imagery Wayback",
     "Copernicus Sentinel-2",
+    "EOX Sentinel-2 cloudless",
     "Hansen/UMD Global Forest Change v1.13",
     "Global Forest Watch",
     "CONANP",

@@ -3,6 +3,8 @@
 Busca en el catalogo STAC publico de Element84 la escena con menos nubes DENTRO de cada recuadro
 (mascara SCL, no el porcentaje de la escena), recorta color real y calcula NDVI en una franja de
 40 m del eje contra una franja de referencia de 500 a 1000 m.
+
+Uso: python pipeline/04_sentinel.py [id ...]   Con identificadores solo procesa esos sitios y conserva los demas.
 """
 import json, math, sys, urllib.request, warnings
 from concurrent.futures import ThreadPoolExecutor
@@ -23,6 +25,7 @@ SITES = [
  ("cancun", "Estación Cancún Aeropuerto", "Cancún Airport station", 5, 21.022, -86.884),
  ("boca-del-cerro", "Puente Boca del Cerro, río Usumacinta", "Boca del Cerro bridge, Usumacinta River", 1, 17.428, -91.487),
  ("palenque", "Estación Palenque", "Palenque station", 1, 17.533, -91.982),
+ ("merida-teya", "Estación Mérida Teya", "Mérida Teya station", 3, 20.9294, -89.5144),
  ("xpujil", "Xpujil, carretera federal 186", "Xpujil, Federal Highway 186", 7, 18.520, -89.405),
  ("calakmul", "Conhuás, borde norte de Calakmul", "Conhuás, northern edge of Calakmul", 7, 18.532, -89.900),
  ("bacalar", "Estación Bacalar", "Bacalar station", 6, 18.705, -88.402),
@@ -74,5 +77,6 @@ def do(site):
             image=f"evidence/{sid}-{tag}.webp", item=f"https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/{f['id']}", cog=f["assets"]["visual"]["href"]))
         print(sid, tag, rec["scenes"][-1]["date"], round(k, 3), rec["scenes"][-1]["ndviCorridor"], rec["scenes"][-1]["ndviReference"], flush=True)
     return rec
-with rasterio.Env(GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR", AWS_NO_SIGN_REQUEST="YES", GDAL_HTTP_MAX_RETRY=4, GDAL_HTTP_RETRY_DELAY=1), ThreadPoolExecutor(5) as ex: recs = list(ex.map(do, SITES))
+with rasterio.Env(GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR", AWS_NO_SIGN_REQUEST="YES", GDAL_HTTP_MAX_RETRY=4, GDAL_HTTP_RETRY_DELAY=1), ThreadPoolExecutor(5) as ex: recs = list(ex.map(do, [s for s in SITES if s[0] in sys.argv[1:]] if sys.argv[1:] else SITES))
+if sys.argv[1:]: done = {r["id"]: r for r in json.loads((OUT / "data/satellite_evidence.json").read_text())["sites"]} | {r["id"]: r for r in recs}; recs = [done[s[0]] for s in SITES]
 (OUT / "data/satellite_evidence.json").write_text(json.dumps(dict(source="Copernicus Sentinel-2 L2A (ESA), catálogo STAC Earth Search de Element84 en AWS Open Data", frameMeters=2 * HALF, method="NDVI mediano a 20 m o menos del eje contra una franja de referencia de 500 a 1000 m", sites=recs), ensure_ascii=False, indent=1))

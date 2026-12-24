@@ -163,7 +163,7 @@ diffuseColor.rgb = mix(diffuseColor.rgb * (.74 + .2 * n1 + .16 * n2 + .14 * n3),
   followPose(): Pose | null { const t = this.trains[this.follow]; if (!t || state.t < t.open) return null; const [p, s] = chain(this.data, t.s), q = sample(p, s); if (t.dir < 0) { q.dx *= -1; q.dy *= -1; q.dz *= -1 } return q }
 
   /** Modelo o tren bajo un punto de la pantalla, en pixeles CSS. */
-  pick(px: number, py: number): { hero: string } | { train: number } | null {
+  pick(px: number, py: number): { hero: string } | { train: number } | null { if (this.map.getLayoutProperty(this.id, 'visibility') === 'none') return null
     const c = this.map.getCanvas(), nx = (px / c.clientWidth) * 2 - 1, ny = 1 - (py / c.clientHeight) * 2; let best: { hero: string } | null = null, bd = Infinity
     if (state.layers.trenes) for (let i = 0, d0 = Infinity, hit = -1; i <= this.trains.length; i++) { if (i === this.trains.length) { if (hit >= 0) return { train: hit }; break } for (const p of this.trains[i].at) { const v = new THREE.Vector4(p.x, p.y, p.z, 1).applyMatrix4(this.project); if (v.w <= 0) continue; const d = Math.hypot(((v.x / v.w - nx) / 2) * c.clientWidth, ((v.y / v.w - ny) / 2) * c.clientHeight); if (d < Math.max(11, (15 * this.trainScale) / this.mpp * .8) && d < d0) { d0 = d; hit = i } } }
     const at = (z: number) => { const v = new THREE.Vector4(nx, ny, z, 1).applyMatrix4(this.inverse); return new THREE.Vector3(v.x / v.w, v.y / v.w, v.z / v.w) }, o = at(0), ray = new THREE.Ray(o, at(.9).sub(o).normalize())

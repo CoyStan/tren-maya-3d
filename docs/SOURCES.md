@@ -124,12 +124,15 @@ Every source cited on the site, with its exact link and caveats. Accessed 22 Dec
 - **Teselas de pérdida de cobertura arbórea** · Global Forest Watch, WRI · 2026
   <https://www.globalforestwatch.org/>
   *Teselas dinámicas v1.13, dosel de 30% o más.*
-- **World Imagery Wayback, 200 versiones** · Esri, Vantor, Earthstar Geographics · 2014 a 2026
+- **World Imagery Wayback, 200 versiones y sus fechas de adquisición (SRC_DATE2)** · Esri, Vantor, Earthstar Geographics · 2014 a 2026
   <https://livingatlas.arcgis.com/wayback/>
   *Términos de uso de Esri. La fecha de publicación difiere de la de captura.*
 - **Copernicus Sentinel-2 L2A, catálogo Earth Search** · ESA y Element84 · 2019 a 2026
   <https://earth-search.aws.element84.com/v1>
   *Datos Copernicus Sentinel modificados, 2019 a 2026. Acceso libre con atribución.*
+- **Sentinel-2 cloudless, mosaicos anuales (EOxCloudless)** · EOX IT Services GmbH, con datos Copernicus Sentinel modificados · 2016 a 2025
+  <https://cloudless.eox.at/>
+  *CC BY 4.0 el de 2016; CC BY-NC-SA 4.0, sin uso comercial, los de 2018 a 2025. El de 2017 no tiene imagen de México.*
 - **Terrain Tiles (Terrarium)** · Mapzen, AWS Open Data · 2018
   <https://registry.opendata.aws/terrain-tiles/>
   *Mosaico global de varias fuentes; requiere atribución.*
@@ -145,6 +148,8 @@ El sitio los consulta desde el navegador. Si uno deja de responder, su capa no s
 |---|---|---|
 | Esri Wayback, teselas | Imagen satelital | `https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/{id}/{z}/{y}/{x}` |
 | Esri Wayback, configuración | Fecha de captura | `https://s3-us-west-2.amazonaws.com/config.maptiles.arcgis.com/waybackconfig.json` |
+| Esri Wayback, metadatos | Fecha de adquisición en un punto | `https://metadata.maptiles.arcgis.com/arcgis/rest/services/World_Imagery_Metadata_{versión}/MapServer/{nivel}/query` |
+| EOX, Sentinel-2 cloudless | Mosaico anual de la península | `https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-{año}_3857/default/GoogleMapsCompatible/{z}/{y}/{x}.jpg` |
 | Terrain Tiles | Relieve | `https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png` |
 | Global Forest Watch | Pérdida arbórea por año | `https://tiles.globalforestwatch.org/umd_tree_cover_loss/v1.13/dynamic/{z}/{x}/{y}.png` |
 | OpenFreeMap | Base «Papel» y océano | `https://tiles.openfreemap.org/planet` |

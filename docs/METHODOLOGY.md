@@ -33,17 +33,58 @@ Las etapas intermedias son una ayuda visual, no un registro de obra. El kilometr
 
 ## 3. Imágenes satelitales
 
-### Esri World Imagery Wayback
+### Esri World Imagery Wayback: capturas únicas
 
-Cada versión tiene una fecha de **publicación**, distinta de la fecha de **captura**. Una versión publicada en 2019 puede mostrar una imagen de 2015. El comparador consulta los metadatos de Esri para el centro de la vista y muestra ambas fechas.
+Wayback publica **versiones**, no capturas. Entre el 20 de febrero de 2014 y el 17 de diciembre de 2026 hay 200, y la mayoría repite en cada lugar la misma foto. Elegir dos versiones distintas puede mostrar dos veces la misma imagen.
 
-Ejemplo medido en el Tramo 5 Sur, latitud 20.405: la versión del 16 de diciembre de 2020 muestra una captura del 7 de diciembre de 2019, y la del 17 de diciembre de 2026, una del 31 de diciembre de 2023.
+`pipeline/05_wayback.py` revisa el catálogo completo en diez sitios y deja una entrada por toma satelital:
 
-La resolución también varía. Las versiones anteriores a diciembre de 2022 llegan al nivel 17 en casi todo el corredor; las posteriores, al 18. Donde falta una tesela de 2018 o 2019 se amplía la del nivel anterior.
+1. Recorre las 200 versiones en la tesela central, nivel 17. El índice de teselas de Esri indica en qué versión cambió cada una.
+2. Lee la fecha de adquisición, `SRC_DATE2`, en los metadatos de cada versión con tesela propia. La contrasta con los metadatos de la última versión que conserva esa tesela.
+3. Agrupa por fecha de adquisición. Una foto que Esri volvió a procesar cuenta una sola vez.
+4. Compara los píxeles de todas las parejas con fechas distintas, para confirmar que son imágenes distintas.
+5. De cada toma usa la versión con más detalle y mejor cobertura. Limita el acercamiento al nivel donde la fecha sigue siendo la misma y descarga las teselas del encuadre para comprobar que existen y no están vacías.
 
-### Sentinel-2
+| Sitio | Capturas únicas | Desde 2014 | Primera | Última |
+|---|---:|---:|---|---|
+| Tramo 5 Sur | 11 | 9 | 2010-04-11 | 2025-08-08 |
+| Aeropuerto de Tulum | 6 | 4 | 2010-12-03 | 2026-02-07 |
+| Estación Cancún Aeropuerto | 13 | 11 | 2010-06-02 | 2025-10-18 |
+| Puente Boca del Cerro | 7 | 5 | 2012-07-16 | 2024-02-10 |
+| Estación Palenque | 6 | 5 | 2012-04-04 | 2025-03-09 |
+| Estación Mérida Teya | 12 | 10 | 2010-03-14 | 2025-09-15 |
+| Xpujil, Tramo 7 | 7 | 6 | 2011-10-30 | 2024-02-07 |
+| Conhuás, Calakmul, Tramo 7 | 5 | 4 | 2012-03-03 | 2024-02-07 |
+| Estación Bacalar | 8 | 6 | 2008-04-25 | 2025-05-12 |
+| Estación Edzná | 10 | 8 | 2010-11-08 | 2026-01-06 |
+| **Total** | **85** | **68** | | |
 
-Nueve sitios con tres escenas cada uno. `pipeline/04_sentinel.py` elige la escena con menos nubes **dentro del recuadro**, no en la escena completa.
+Las tomas anteriores a 2014 están en el catálogo porque Esri las publicaba en 2014 o después. El comparador abre con la primera captura desde 2014, siempre previa a la obra, y la más reciente.
+
+**Límites**
+
+- La lista vale para el punto central de cada sitio. En los bordes del encuadre puede verse otra toma: por ejemplo, la del 8 de agosto de 2025 cubre el 76% del encuadre en el Tramo 5 Sur. Al alejarse del punto, el comparador vuelve a consultar la fecha y avisa si es otra.
+- Dos versiones de 2019 declaran dos fechas para el mismo punto, sin decir cuál se ve. Son ocho casos en siete sitios. Se resolvieron comparando píxeles: si la imagen coincide con una toma ya identificada (correlación mayor a 0.8) es esa; si no, es la otra. El umbral se fijó después de ver los resultados. Todos los casos quedaron por debajo de 0.63 o por encima de 0.92, así que cualquier valor intermedio da la misma lista.
+- La versión del 20 de febrero de 2014 se descartó en Tramo 5 Sur y Tulum: su imagen no corresponde a la fecha que declara.
+- En Tramo 5 Sur, Xpujil y Conhuás el punto se eligió sobre el eje de la vía, donde hay más capturas. No coincide con el centro del recuadro de Sentinel-2.
+- En Boca del Cerro, Xpujil y Conhuás no hay capturas posteriores a febrero de 2024. En Tulum no hay ninguna entre abril de 2019 y febrero de 2026, así que la construcción del aeropuerto no aparece.
+- Varias tomas tienen nubes. No se excluyen.
+
+En el resto del mapa el comparador ofrece 14 versiones publicadas y consulta la fecha de captura en el centro de la vista. Si los metadatos dan dos fechas, muestra ambas. La reconstrucción 3D se oculta al comparar capturas o mosaicos, para no tapar la imagen.
+
+### Mosaicos anuales Sentinel-2 cloudless
+
+El modo «Península anual» usa los mosaicos sin nubes de EOX, a 10 m por píxel. `pipeline/06_cloudless.py` prueba cada año con 225 teselas a lo largo del trazo, en cinco niveles de zoom, y solo publica los que pasan todas.
+
+- **Disponibles**: 2016, 2018, 2019, 2020, 2021, 2022, 2023, 2024 y 2025.
+- **Omitido, 2017**: el servicio responde, pero las teselas de México están en blanco. No existe mosaico de 2026.
+- El mosaico de 2018 combina tomas de 2017 y 2018.
+- Cada píxel procede de fechas distintas dentro del año. Sirve para ver cambios de un año a otro, no para fechar una obra. El tono varía entre años por el procesamiento.
+- Licencia: CC BY 4.0 para 2016 y CC BY-NC-SA 4.0 de 2018 en adelante. **Estos últimos no permiten uso comercial.**
+
+### Sentinel-2 con NDVI
+
+Diez sitios con tres escenas cada uno. `pipeline/04_sentinel.py` elige la escena con menos nubes **dentro del recuadro**, no en la escena completa.
 
 Para cada fecha se calcula el NDVI mediano a 20 m o menos del eje y en una franja de referencia de 500 a 1,000 m. La referencia separa el efecto de la obra del efecto de la temporada. En la selva del Tramo 5 Sur:
 
@@ -152,7 +193,7 @@ Las otras 29 estaciones usan el modelo tipo, orientado a la vía. **No reproduce
 
 - **Alignment**: shortest path over real OpenStreetMap tracks through each section's stations. The measured axis is 1,493.4 km against an official 1,554 km, because sidings, yards and second tracks are excluded.
 - **Dates**: opening dates are documented. Clearing dates come from the Hansen loss peak, or from an editorial window where the signal is unclear. The position within the year is illustrative. Embankment and track stages are interpolated and serve only as a visual aid.
-- **Imagery**: Esri release dates differ from capture dates, and the comparator shows both. Sentinel-2 scenes were chosen for low cloud inside each frame, and NDVI is compared against a reference band 500 to 1,000 m away.
+- **Imagery**: Esri Wayback publishes releases, not captures. All 200 releases from 2014 to 2026 were checked at ten sites, leaving 85 distinct images dated by acquisition (`SRC_DATE2`), 68 of them taken since 2014. Lists hold for each site's central point; away from it the comparator looks the date up again. Yearly EOX Sentinel-2 cloudless mosaics cover 2016 and 2018 to 2025. 2017 is omitted because its tiles over Mexico are blank. Mosaics from 2018 on are CC BY-NC-SA. Individual Sentinel-2 scenes were chosen for low cloud inside each frame, and NDVI is compared against a reference band 500 to 1,000 m away.
 - **Tree-cover loss**: Hansen/UMD v1.13, canopy of 30% or more, inside fixed bands. About 7,955 ha within 100 m of each side from 2019 to 2025. This includes fire, farming and other works, so it cannot be attributed to the railway alone.
 - **Comparing figures**: official, independent and own figures measure different things over different periods. A gap between them is not by itself evidence of wrongdoing or error.
 - **Models**: twelve detailed Blender models plus nine generic ones. 29 of the 34 stations use one generic model. Several detailed models are interpretations. The new Boca del Cerro bridge is shown as a white double-track arch, but the built bridge is a green steel truss. Tulum station shows the 2021 design by Aidia Studio, not the station that opened in 2024. The Chichén Itzá station is an architectural interpretation. The cenote under the viaduct is illustrative and stands above ground, so the track there is higher than in reality. Terrain is levelled under each model except the bridge and lowered where the track runs in a cutting, and the sun turns to light each main facade. The karst overlay is an envelope of mapped entrances, not the true extent of the caves. Train positions and speeds are simulated.

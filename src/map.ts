@@ -2,6 +2,8 @@ import { addProtocol, AttributionControl, Map as MlMap, NavigationControl, Scale
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
 import { isSmall, latOf, lngOf, mx, my, smooth, state, subscribe, yearOf, type Data } from './core'
 import { HEROES, graded } from './data/heroes'
+import { CAPTURES, type Shot } from './data/captures'
+import { CLOUDLESS } from './data/cloudless'
 import type { Scene3D } from './three/scene'
 
 setWorkerUrl(workerUrl)
@@ -11,14 +13,33 @@ export const LATEST = WAYBACK.at(-1)!.date
 const tiles = (id: number) => [`https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/${id}/{z}/{y}/{x}`]
 /** Ultimo nivel con cobertura completa en el corredor: 17 antes de diciembre de 2022, 18 despues. */
 const topZoom = (date: string) => date < '2022-12-14' ? 17 : 18
-const wbSource = (w: { date: string; id: number }) => ({ type: 'raster' as const, tiles: w.date < '2020' ? [`wayback://${w.id}/{z}/{y}/{x}`] : tiles(w.id), tileSize: 256, maxzoom: topZoom(w.date), attribution: ESRI })
-/** En 2018 y 2019 faltan algunas teselas z17: se consulta el indice de Esri y, si no existe, se recorta la del nivel anterior. */
+const wbSource = (id: number, top: number, checked: boolean) => ({ type: 'raster' as const, tiles: checked ? [`wayback://${id}/{z}/{y}/{x}`] : tiles(id), tileSize: 256, maxzoom: top, attribution: ESRI })
+/** Indice de teselas de Esri por bloques de 8 x 8. Sin respuesta se da por existente. */
+const blocks = new Map<string, Promise<{ data: number[]; location: { left: number; top: number; width: number } } | null>>()
+const exists = async (id: number, z: number, y: number, x: number) => {
+  const k = `${id}/${z}/${y & ~7}/${x & ~7}`; let b = blocks.get(k); if (!b) { b = fetch(`https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tilemap/${k}/8/8`).then((r) => r.ok ? r.json() : null).catch(() => null); blocks.set(k, b) }
+  const r = await b; if (!r?.data || !r.location) { blocks.delete(k); return true } return r.data[(y - r.location.top) * r.location.width + x - r.location.left] !== 0
+}
+/** Faltan teselas de nivel 17 en versiones antiguas y de 18 y 19 fuera de los sitios: donde no existe, se recorta la del nivel anterior. */
 addProtocol('wayback', async ({ url }, ctl) => {
-  let [id, z, y, x] = url.slice(10).split('/').map(Number), cut = 0; const o = { signal: ctl.signal }, by = y, bx = x
-  if (z === 17) while (cut < 3) { const r = await fetch(`https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tilemap/${id}/${z}/${y}/${x}`, o).then((q) => q.json()).catch(() => null); if (r?.data?.[0] !== 0) break; cut++; z--; y >>= 1; x >>= 1 }
-  const res = await fetch(tiles(id)[0].replace('{z}', String(z)).replace('{y}', String(y)).replace('{x}', String(x)), o); if (!cut) return { data: await res.arrayBuffer() }
+  let [id, z, y, x] = url.slice(10).split('/').map(Number), cut = 0; const by = y, bx = x
+  while (z > 16 && cut < 3 && !(await exists(id, z, y, x))) { cut++; z--; y >>= 1; x >>= 1 }
+  const res = await fetch(tiles(id)[0].replace('{z}', String(z)).replace('{y}', String(y)).replace('{x}', String(x)), { signal: ctl.signal }); if (!res.ok) throw new Error(`wayback ${id}/${z}/${y}/${x}: ${res.status}`); if (!cut) return { data: await res.arrayBuffer() }
   const w = 256 >> cut, m = (1 << cut) - 1; return { data: await createImageBitmap(await res.blob(), (bx & m) * w, (by & m) * w, w, w, { resizeWidth: 256, resizeHeight: 256, resizeQuality: 'high' }) }
 })
+
+// --- imagenes del comparador. Valor: fecha de una version de Wayback, 'sitio/fecha' de una captura unica o año de un mosaico Sentinel-2
+export const isYear = (v: string) => /^\d{4}$/.test(v), isShot = (v: string) => v.includes('/')
+export const shotOf = (v: string): Shot | undefined => { const [s, d] = v.split('/'); return CAPTURES[s]?.shots.find((q) => q.date === d) }
+/** El comparador muestra evidencia (captura de un sitio o mosaico anual): la reconstruccion 3D no debe taparla. */
+export const evidence = () => !!state.compare && (isYear(state.compare.after) || isShot(state.compare.after))
+const terms = (k: string, n: string) => { const y = CLOUDLESS.filter((c) => c.license === k).map((c) => c.year); return `<a href="https://creativecommons.org/licenses/${k}/4.0/" target="_blank" rel="noopener">${n} 4.0</a> (${y.length > 1 ? `${y[0]}-${y.at(-1)}` : y[0]})` }
+const EOX = `<a href="https://cloudless.eox.at" target="_blank" rel="noopener">EOxCloudless</a> © <a href="https://eox.at" target="_blank" rel="noopener">EOX</a>, ${terms('by', 'CC BY')}, ${terms('by-nc-sa', 'CC BY-NC-SA')}, Copernicus Sentinel`
+export function imagery(v: string) {
+  if (isYear(v)) { const c = CLOUDLESS.find((q) => q.year === v); return c ? { id: 's2' + v, source: { type: 'raster' as const, tiles: [`https://tiles.maps.eox.at/wmts/1.0.0/${c.layer}/default/GoogleMapsCompatible/{z}/{y}/{x}.jpg`], tileSize: 256, maxzoom: 14, attribution: EOX } } : null }
+  if (isShot(v)) { const q = shotOf(v); return q ? { id: `cap${q.id}-${q.z}`, source: wbSource(q.id, q.z, true) } : null }
+  const w = WAYBACK.find((x) => x.date === v); return w ? { id: 'wb' + w.id, source: wbSource(w.id, topZoom(w.date), w.date < '2020') } : null
+}
 let cuts: Data['cuts'] = []
 /** Relieve terrarium con los cortes de la via abiertos y el terreno nivelado bajo los modelos de detalle. Solo se reescriben las teselas que los contienen. */
 addProtocol('relieve', async ({ url }, ctl) => {
@@ -52,7 +73,7 @@ function style(data: Data): StyleSpecification {
     version: 8, state: { t: { default: state.t } }, sky: SKY as any,
     sources: {
       dem: DEM, relief: { ...DEM }, papel: { type: 'vector', url: 'https://tiles.openfreemap.org/planet' }, gfw: { type: 'raster', tiles: [gfwUrl()], tileSize: 256, maxzoom: 12, minzoom: 3, attribution: 'Hansen/UMD/Google/USGS/NASA, Global Forest Watch' },
-      ...Object.fromEntries(WAYBACK.map((w) => ['wb' + w.id, wbSource(w)])),
+      ...Object.fromEntries(WAYBACK.map((w) => ['wb' + w.id, imagery(w.date)!.source])),
       anp: { type: 'geojson', data: data.anp, attribution: 'CONANP' }, parks: { type: 'geojson', data: parks }, karst: { type: 'geojson', data: data.karst }, cenotes: { type: 'geojson', data: data.cenotes }, states: { type: 'geojson', data: data.states }, routes: { type: 'geojson', data: routes, attribution: '© OpenStreetMap' }, stations: { type: 'geojson', data: stations }, seas: { type: 'geojson', data: seas },
     },
     layers: [
@@ -70,6 +91,7 @@ function style(data: Data): StyleSpecification {
       { id: 'karst-fill', type: 'fill', source: 'karst', layout: { visibility: 'none' }, paint: { 'fill-color': '#39c3cf', 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 8, .28, 13, .18, 15.5, 0] } },
       { id: 'karst-line', type: 'line', source: 'karst', layout: { visibility: 'none' }, paint: { 'line-color': '#b8f3f3', 'line-width': 1.1, 'line-dasharray': [2, 2] } },
       { id: 'cenotes', type: 'circle', source: 'cenotes', layout: { visibility: 'none' }, paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 7, 1.6, 11, 3.4, 15, 7], 'circle-color': ['match', ['get', 'kind'], 'cueva', '#123c4a', '#22b8c4'], 'circle-stroke-color': '#e9ffff', 'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 7, .5, 12, 1.4] } },
+      { id: 'ruta-guia', type: 'line', source: 'routes', maxzoom: 11, layout: { visibility: 'none' }, paint: { 'line-color': '#fffaf0', 'line-width': 1.4, 'line-dasharray': [3, 2], 'line-opacity': ['interpolate', ['linear'], ['zoom'], 9.5, .85, 11, 0] } },
       { id: 'ruta-toque', type: 'line', source: 'routes', paint: { 'line-color': '#000', 'line-opacity': 0, 'line-width': 22 } },
       { id: 'estacion-punto', type: 'circle', source: 'stations', paint: { 'circle-pitch-alignment': 'map', 'circle-radius': ['interpolate', ['linear'], ['zoom'], 6, ['case', ['==', ['get', 'rank'], 0], 4, 2.6], 11, 6.5, 14, 0], 'circle-color': ['case', open, '#fffaf0', '#6b6252'], 'circle-stroke-color': ['case', open, '#0b6a66', '#efe4cb'], 'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 6, 1.6, 12, 2.6, 14, 0] } },
       { id: 'mares', type: 'symbol', source: 'seas', maxzoom: 9, layout: { 'text-field': ['get', 'es'], 'text-font': SERIF, 'text-size': 17, 'text-letter-spacing': .22 }, paint: { 'text-color': '#d9ecee', 'text-opacity': .75 } },
@@ -89,13 +111,13 @@ export function createMap(el: HTMLElement, data: Data, view: { center: [number, 
 }
 export function attach(map: MlMap, scene: Scene3D) {
   map.setTerrain({ source: 'dem', exaggeration: 1 }); map.addLayer(scene, 'mares')
-  let shown: string | null = null, timer = 0
+  let shown: string | null = null, timer = 0; const extra = new Set<string>() // capas creadas para el comparador
   const vis = (id: string, on: boolean) => map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none')
   const base = () => {
-    const w = wanted(); if (w === shown) return; const prev = shown; shown = w; const lay = (d: string) => { const r = WAYBACK.find((x) => x.date === d); return r ? 'wb' + r.id : '' }
-    for (const id of ['papel-relieve', 'papel-bosque', 'papel-agua', 'papel-vias']) vis(id, !w); vis('mar', !!w); for (const id of ['estacion-nombre', 'mares']) { map.setPaintProperty(id, 'text-color', w ? (id === 'mares' ? '#d9ecee' : '#fffaf0') : id === 'mares' ? '#4b7470' : '#28221a'); if (id !== 'mares') map.setPaintProperty(id, 'text-halo-color', w ? 'rgba(24,20,12,.82)' : 'rgba(250,246,236,.95)') } map.setPaintProperty('estados', 'line-color', w ? '#fff6e2' : '#a8977a')
-    if (w) { const id = lay(w); map.moveLayer(id, 'mar'); vis(id, true) } clearTimeout(timer)
-    const clean = () => WAYBACK.forEach((x) => { if (x.date !== shown) vis('wb' + x.id, false) }); if (w && prev) timer = window.setTimeout(clean, 1600); else clean() // la version previa permanece debajo mientras llegan las teselas nuevas
+    const w = wanted(), raw = evidence(); vis('tren3d', !raw); vis('ruta-guia', raw && isYear(w)); if (w === shown) return; const prev = shown; shown = w
+    for (const id of ['papel-relieve', 'papel-bosque', 'papel-agua', 'papel-vias']) vis(id, !w); vis('mar', !!w && !isYear(w)); for (const id of ['estacion-nombre', 'mares']) { map.setPaintProperty(id, 'text-color', w ? (id === 'mares' ? '#d9ecee' : '#fffaf0') : id === 'mares' ? '#4b7470' : '#28221a'); if (id !== 'mares') map.setPaintProperty(id, 'text-halo-color', w ? 'rgba(24,20,12,.82)' : 'rgba(250,246,236,.95)') } map.setPaintProperty('estados', 'line-color', w ? '#fff6e2' : '#a8977a')
+    const im = imagery(w); if (im) { if (!map.getLayer(im.id)) { map.addSource(im.id, im.source); map.addLayer(raster(im.id, im.id, true), 'mar'); extra.add(im.id) } map.moveLayer(im.id, 'mar'); vis(im.id, true) } clearTimeout(timer)
+    const clean = () => { const keep = shown ? imagery(shown)?.id : ''; WAYBACK.forEach((x) => { if ('wb' + x.id !== keep) vis('wb' + x.id, false) }); for (const id of extra) if (id !== keep) { map.removeLayer(id); map.removeSource(id); extra.delete(id) } }; if (w && prev) timer = window.setTimeout(clean, 1600); else clean() // la version previa permanece debajo mientras llegan las teselas nuevas
   }
   const layers = () => { vis('gfw', state.layers.gfw); for (const l of ['anp-fill', 'anp-line', 'anp-nombre']) vis(l, state.layers.anp); for (const l of ['karst-fill', 'karst-line', 'cenotes', 'cenote-nombre']) vis(l, state.layers.karst) }
   const seas = () => map.setLayoutProperty('mares', 'text-field', ['get', state.lang ? 'en' : 'es'])
@@ -110,26 +132,26 @@ export function attach(map: MlMap, scene: Scene3D) {
 
 /** Mapa ANTES del comparador: solo imagen y relieve, sincronizado con el principal. */
 export class Before {
-  map: MlMap | null = null; id = 0; private sync = () => { const m = this.main; this.map?.jumpTo({ center: m.getCenter(), zoom: m.getZoom(), bearing: m.getBearing(), pitch: m.getPitch(), padding: m.getPadding() }) }
+  map: MlMap | null = null; id = ''; private sync = () => { const m = this.main; this.map?.jumpTo({ center: m.getCenter(), zoom: m.getZoom(), bearing: m.getBearing(), pitch: m.getPitch(), padding: m.getPadding() }) }
   constructor(private main: MlMap, private el: HTMLElement) {}
-  show(date: string): void {
-    const w = WAYBACK.find((x) => x.date === date) ?? WAYBACK[0]; const src = wbSource(w)
+  show(v: string): void {
+    const w = imagery(v)!, src = w.source
     if (!this.map) { const m = this.main; this.map = new MlMap({ container: this.el, interactive: false, attributionControl: false, center: m.getCenter(), zoom: m.getZoom(), bearing: m.getBearing(), pitch: m.getPitch(), maxPitch: 82, minZoom: 5.2, maxZoom: 21.5, pixelRatio: Math.min(devicePixelRatio, 2), style: { version: 8, sky: SKY as any, sources: { dem: DEM, antes: src }, terrain: { source: 'dem', exaggeration: 1 }, layers: [{ id: 'fondo', type: 'background', paint: { 'background-color': '#ece4d2' } }, raster('antes', 'antes', true)] } }); this.main.on('move', this.sync) }
-    else if (w.id !== this.id && this.map.isStyleLoaded()) { this.map.removeLayer('antes'); this.map.removeSource('antes'); this.map.addSource('antes', src); this.map.addLayer(raster('antes', 'antes', true)) } else if (w.id !== this.id) { this.hide(); return this.show(date) }
+    else if (w.id !== this.id && this.map.isStyleLoaded()) { this.map.removeLayer('antes'); this.map.removeSource('antes'); this.map.addSource('antes', src); this.map.addLayer(raster('antes', 'antes', true)) } else if (w.id !== this.id) { this.hide(); return this.show(v) }
     this.id = w.id; this.sync()
   }
-  hide() { this.main.off('move', this.sync); this.map?.remove(); this.map = null; this.id = 0; this.el.replaceChildren() }
+  hide() { this.main.off('move', this.sync); this.map?.remove(); this.map = null; this.id = ''; this.el.replaceChildren() }
 }
 
 let config: Promise<Record<string, { metadataLayerUrl: string }>> | null = null
 const cache = new Map<string, string>()
-/** Fecha real de captura (no de publicacion) de la imagen en un punto, segun el servicio de metadatos de Esri. */
-export async function captureDate(date: string, lng: number, lat: number, zoom: number): Promise<{ date: string; sensor: string } | null> {
-  const w = WAYBACK.find((x) => x.date === date); if (!w || zoom < 10) return null
-  const layer = 23 - Math.round(Math.min(topZoom(date), Math.max(10, zoom + 1))), key = [w.id, layer, lng.toFixed(3), lat.toFixed(3)].join(); if (cache.has(key)) return JSON.parse(cache.get(key)!)
+/** Fechas reales de captura (no de publicacion) de la imagen en un punto, segun el servicio de metadatos de Esri. En algunas versiones de 2019 devuelve dos y no dice cual se ve. */
+export async function captureDates(v: string, lng: number, lat: number, zoom: number): Promise<string[]> {
+  const q = shotOf(v), w = q ? { id: q.id, top: q.z } : { id: WAYBACK.find((x) => x.date === v)?.id, top: topZoom(v) }; if (!w.id || zoom < 10) return []
+  const layer = 23 - Math.round(Math.min(w.top, Math.max(10, zoom + 1))), key = [w.id, layer, lng.toFixed(3), lat.toFixed(3)].join(); if (cache.has(key)) return JSON.parse(cache.get(key)!)
   try {
     config ??= fetch('https://s3-us-west-2.amazonaws.com/config.maptiles.arcgis.com/waybackconfig.json').then((r) => r.json()); const url = (await config)[w.id].metadataLayerUrl
-    const q = new URLSearchParams({ f: 'json', geometry: `${lng},${lat}`, geometryType: 'esriGeometryPoint', inSR: '4326', spatialRel: 'esriSpatialRelIntersects', outFields: 'SRC_DATE2,NICE_DESC,SRC_DESC,SAMP_RES', returnGeometry: 'false' })
-    const f = (await (await fetch(`${url}/${layer}/query?${q}`)).json()).features?.[0]?.attributes; const out = f?.SRC_DATE2 ? { date: new Date(f.SRC_DATE2).toISOString().slice(0, 10), sensor: `${f.NICE_DESC ?? ''} ${f.SRC_DESC ?? ''}`.trim() } : null; cache.set(key, JSON.stringify(out)); return out
-  } catch { return null }
+    const q = new URLSearchParams({ f: 'json', geometry: `${lng},${lat}`, geometryType: 'esriGeometryPoint', inSR: '4326', spatialRel: 'esriSpatialRelIntersects', outFields: 'SRC_DATE2', returnGeometry: 'false' })
+    const f = (await (await fetch(`${url}/${layer}/query?${q}`)).json()).features as { attributes: { SRC_DATE2: number | null } }[], out = [...new Set(f.flatMap((x) => x.attributes.SRC_DATE2 ? new Date(x.attributes.SRC_DATE2).toISOString().slice(0, 10) : []))].sort(); cache.set(key, JSON.stringify(out)); return out
+  } catch { return [] }
 }

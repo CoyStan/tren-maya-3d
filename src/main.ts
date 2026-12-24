@@ -8,7 +8,7 @@ import './style.css'
 import { CHAPTERS } from './data/content'
 import { heroOf, toGeo } from './data/heroes'
 import { C, T0, T1, clamp, isSmall, latOf, lngOf, loadData, set, state, subscribe, yearOf } from './core'
-import { LATEST, attach, createMap } from './map'
+import { LATEST, attach, createMap, imagery } from './map'
 import { Scene3D } from './three/scene'
 import { HOME, covered, fitZoom, mountUI, type View } from './ui/ui'
 
@@ -58,7 +58,7 @@ async function start() {
   subscribe((c) => { if (c.has('panel') && innerWidth > 1000 && !state.follow) map.easeTo({ padding: pad(), duration: calm ? 0 : 700 }) }); if (state.panel && innerWidth > 1000) map.jumpTo({ padding: pad() })
   if (isSmall()) { const tidy = () => { const a = document.querySelector('.maplibregl-ctrl-attrib.maplibregl-compact'); if (a) { a.classList.remove('maplibregl-compact-show'); map.off('sourcedata', tidy) } }; map.on('sourcedata', tidy); tidy() } // la atribucion arranca plegada en su boton
   if (q.has('cap')) { ui.startStory(clamp(+q.get('cap')! - 1, 0, CHAPTERS.length - 1)); if (q.has('t')) set({ t: +q.get('t')! }) }
-  if (q.has('cmp')) { const [a, b] = q.get('cmp')!.split(','); set({ compare: { before: a || '2019-12-12', after: b || LATEST } }) }
+  if (q.has('cmp')) { const [a, b] = q.get('cmp')!.split(','); set({ compare: { before: imagery(a ?? '') ? a : '2019-12-12', after: imagery(b ?? '') ? b : LATEST } }) }
   if (q.has('modelo')) { ui.closeCover(); focus(q.get('modelo')!, 1) }
   if (q.has('tren')) follow(true, false, q.get('tren')!.split(',').map(Number) as [number, number])
 

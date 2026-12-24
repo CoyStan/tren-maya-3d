@@ -16,10 +16,11 @@ El proyecto no toma postura a favor ni en contra. Cada cifra lleva fuente, fecha
 
 - **Línea de tiempo** de diciembre de 2018 a diciembre de 2026, con reproducción a cuatro velocidades y cinco etapas por kilómetro.
 - **Recorrido** en seis capítulos, con fecha, cámara y comparación propias.
-- **Comparador** antes y después sobre 14 versiones de Esri Wayback. Indica la fecha de captura, que suele ser anterior a la de publicación.
+- **Comparador** antes y después en cualquier punto, sobre 14 versiones de Esri Wayback. Indica la fecha de captura, que suele ser anterior a la de publicación.
 - **Trenes en movimiento** y cámara de seguimiento.
 - **Siete tramos y 34 estaciones** con ficha, fuentes y pérdida arbórea por año.
-- **Evidencia satelital** de nueve sitios, tres fechas cada uno, con Sentinel-2 y NDVI.
+- **Evidencia satelital** de diez sitios: 85 capturas únicas de alta resolución, con su fecha real de adquisición, tras revisar las 200 versiones de Esri Wayback. Incluye tres escenas Sentinel-2 con NDVI por sitio.
+- **Península año por año** con los mosaicos Sentinel-2 cloudless de EOX: 2016 y de 2018 a 2025.
 - **Capas** de pérdida arbórea por año, áreas naturales protegidas y accesos kársticos.
 - **12 modelos de detalle** hechos en Blender: tren, viaducto, puente, cinco estaciones y cuatro monumentos. Se abren desde «Modelos 3D» o con un toque en el mapa. Cada ficha distingue lo construido de lo interpretado.
 - **9 modelos genéricos** para vía, terraplén, viaducto y las demás estaciones. En total, 21 archivos GLB y 12.8 MB, con los de detalle cargados después de la primera vista.
@@ -49,6 +50,7 @@ TypeScript y Vite, sin framework de interfaz ni servidor.
 | Ruta | Contenido |
 |---|---|
 | `src/data/content.ts` | Todo el contenido editorial y sus fuentes, en español e inglés |
+| `src/data/captures.ts`, `src/data/cloudless.ts` | Capturas únicas por sitio y mosaicos anuales, generados por `pipeline/` |
 | `src/data/heroes.ts` | Posición, rumbo, cámara y nota de cada modelo de detalle |
 | `src/core.ts` | Estado, geometría del eje y fechas por kilómetro |
 | `src/map.ts` | MapLibre: imágenes, relieve, capas y comparador |
@@ -66,7 +68,7 @@ Los parámetros van después de `#` y se separan con `&`.
 | `cap` | `cap=3` | Abre un capítulo, de 1 a 6 |
 | `t` | `t=2023.5` | Fecha en años decimales |
 | `v` | `v=-91.491,17.427,16.5,60,150` | Longitud, latitud, zoom, inclinación y rumbo |
-| `cmp` | `cmp=2019-12-12,2026-12-17` | Abre el comparador |
+| `cmp` | `cmp=2019-12-12,2026-12-17` | Abre el comparador. También acepta capturas de un sitio, `cmp=cancun/2015-04-25,cancun/2024-11-05`, o años de Sentinel-2, `cmp=2016,2025` |
 | `tren` | `tren=-88.0,20.75` | Sigue un tren desde ese punto |
 | `modelo` | `modelo=estacion_palenque` | Vuela a un modelo de detalle, con el nombre de su archivo en `public/models/blender/` |
 | `panel` | `panel=cobertura` | `tramos`, `modelos`, `evidencia`, `cobertura` o `fuentes` |
@@ -78,7 +80,7 @@ Los parámetros van después de `#` y se separan con `&`.
 ### Ampliar
 
 - **Agregar una fuente o una cifra**: añade la entrada a `SOURCES` en `src/data/content.ts` y cita su clave.
-- **Agregar una versión satelital**: añade fecha e identificador a `WAYBACK` en `src/map.ts`.
+- **Actualizar las capturas únicas**: ejecuta `pipeline/05_wayback.py`, que reescribe `src/data/captures.ts`. Para los mosaicos anuales, `pipeline/06_cloudless.py`.
 - **Editar modelos genéricos**: cambia `pipeline/models/*.mjs` y ejecuta `npm run models`.
 - **Cambiar un modelo de detalle**: reemplaza su GLB en `public/models/blender/`, ajusta su entrada en `src/data/heroes.ts` y ejecuta `npm run models` para actualizar el inventario.
 - **Regenerar datos**: `pip install -r pipeline/requirements.txt`, luego los scripts de `pipeline/` en orden numérico. La descarga inicial ocupa unos 1.2 GB.
@@ -93,10 +95,11 @@ The project takes no position for or against. Every figure carries its source, d
 
 - **Timeline** from December 2018 to December 2026, with four playback speeds and five stages per kilometre.
 - **Story** in six chapters, each with its own date, camera and comparison.
-- **Before and after comparator** over 14 Esri Wayback releases. It shows the capture date, which is usually earlier than the release date.
+- **Before and after comparator** anywhere on the map, over 14 Esri Wayback releases. It shows the capture date, which is usually earlier than the release date.
 - **Moving trains** and a chase camera.
 - **Seven sections and 34 stations**, with facts, sources and yearly tree-cover loss.
-- **Satellite evidence** for nine sites on three dates each, using Sentinel-2 and NDVI.
+- **Satellite evidence** for ten sites: 85 distinct high-resolution captures with their real acquisition dates, after checking all 200 Esri Wayback releases. Each site also has three Sentinel-2 scenes with NDVI.
+- **The peninsula year by year** with EOX Sentinel-2 cloudless mosaics: 2016 and 2018 to 2025.
 - **Overlays** for yearly tree-cover loss, protected areas and karst entrances.
 - **12 detailed models** made in Blender: train, viaduct, bridge, five stations and four monuments. Open them from "3D models" or by tapping the map. Each card separates what was built from what is interpreted.
 - **9 generic models** for track, embankment, viaduct and the other stations. In all, 21 GLB files and 12.8 MB, with the detailed ones loading after the first view.
@@ -120,7 +123,7 @@ For GitHub Pages: `VITE_BASE=/tren-maya-3d/ npm run build`. The workflow in `.gi
 TypeScript and Vite, with no UI framework and no server. The tables above list the folders and the link parameters.
 
 - **Add a source or a figure**: add the entry to `SOURCES` in `src/data/content.ts` and cite its key.
-- **Add an imagery release**: add its date and id to `WAYBACK` in `src/map.ts`.
+- **Refresh the unique captures**: run `pipeline/05_wayback.py`, which rewrites `src/data/captures.ts`. For the yearly mosaics, run `pipeline/06_cloudless.py`.
 - **Edit generic models**: change `pipeline/models/*.mjs` and run `npm run models`.
 - **Replace a detailed model**: swap its GLB in `public/models/blender/`, adjust its entry in `src/data/heroes.ts` and run `npm run models` to refresh the inventory.
 - **Rebuild the data**: `pip install -r pipeline/requirements.txt`, then run the `pipeline/` scripts in numeric order. The first download takes about 1.2 GB.
