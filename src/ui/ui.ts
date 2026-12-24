@@ -114,7 +114,7 @@ export function mountUI(d: Data, map: MlMap, scene: Scene3D, act: Actions) {
     if (q) return sm ? L('captura', 'captured') : (innerWidth < 1280 ? L('captura · ', 'captured · ') : L('fecha de captura · ', 'capture date · ')) + `${q.sat}, ${num(q.res, 2)} m`
     if (y) return sm ? L('mosaico', 'mosaic') : y.data === y.year ? L('mosaico anual sin nubes, 10 m', 'cloud-free annual mosaic, 10 m') : L(`mosaico con tomas de ${y.data}, 10 m`, `mosaic of ${y.data.replace(' y ', ' and ')} scenes, 10 m`)
     return sm ? L('captura: consultando', 'captured: checking') : L('consultando fecha de captura', 'looking up capture date') }
-  const captures = () => { clearTimeout(capTimer); if (!state.compare) return; capTimer = window.setTimeout(async () => { const c = state.compare, sm = isSmall(); if (!c) return; const q = map.getCenter(), z = map.getZoom()
+  const captures = () => { clearTimeout(capTimer); if (!state.compare) return; capTimer = window.setTimeout(async () => { const c = state.compare, sm = isSmall(); if (!c || map.isMoving()) return; const q = map.getCenter(), z = map.getZoom()
     await Promise.all([c.before, c.after].map(async (v, i) => { if (isYear(v)) return; const s = shotOf(v), at = s ? CAPTURES[v.split('/')[0]].center : null; let text = about(v)
       if (!at || z < 15 || Math.hypot((q.lng - at[0]) * Math.cos(q.lat * Math.PI / 180), q.lat - at[1]) > .003) { // lejos del punto verificado puede verse otra toma
         const r = await captureDates(v, q.lng, q.lat, z), n = r.map(sm ? dateShort : dateText).join(L(' o ', ' or ')); if (s) { if (r.length && !r.includes(s.date)) text = (sm ? L('aquí ', 'here ') : L('en este punto se ve la captura del ', 'at this spot, captured ')) + n }
