@@ -1,6 +1,6 @@
 import type { FeatureCollection } from 'geojson'
-import type { T2 } from './data/content'
 import { HEROES, graded, toLocal } from './data/heroes'
+import { detectLang, fmtNum, setLangOnly, t, type Lang } from './i18n'
 
 export const C = 40075016.68557849 // circunferencia mercator: las unidades de escena son "metros mercator"
 export const mx = (lng: number) => (lng + 180) / 360
@@ -75,24 +75,40 @@ export function sample(p: Path, s: number): Pose {
 export function chain(d: Data, km: number): [Path, number] { const p = d.paths.findLast((q) => km >= q.offset) ?? d.paths[0]; return [p, (km - p.offset) * 1000] }
 
 export type Base = 'actual' | '2019' | 'sync' | 'papel'
-export interface State { t: number; playing: boolean; speed: number; lang: 0 | 1; base: Base; layers: Record<'gfw' | 'anp' | 'karst' | 'trenes', boolean>; gfwYear: number; compare: { before: string; after: string } | null; tramo: number; chapter: number; follow: boolean; panel: string; hero: string }
-export const state: State = { t: T1, playing: false, speed: 1, lang: 0, base: 'sync', layers: { gfw: false, anp: false, karst: false, trenes: true }, gfwYear: 0, compare: null, tramo: 0, chapter: -1, follow: false, panel: '', hero: '' }
+export interface State { t: number; playing: boolean; speed: number; lang: Lang; base: Base; layers: Record<'gfw' | 'anp' | 'karst' | 'trenes', boolean>; gfwYear: number; compare: { before: string; after: string } | null; tramo: number; chapter: number; follow: boolean; panel: string; hero: string }
+const initialLang = detectLang()
+setLangOnly(initialLang)
+export const state: State = { t: T1, playing: false, speed: 1, lang: initialLang, base: 'sync', layers: { gfw: false, anp: false, karst: false, trenes: true }, gfwYear: 0, compare: null, tramo: 0, chapter: -1, follow: false, panel: '', hero: '' }
 type Fn = (changed: Set<keyof State>) => void
 const subs: Fn[] = []; let pending: Set<keyof State> | null = null
 export const subscribe = (f: Fn) => void subs.push(f)
 export function set(patch: Partial<State>) {
   const first = !pending; pending ??= new Set()
+  if (patch.lang) setLangOnly(patch.lang)
   for (const k of Object.keys(patch) as (keyof State)[]) if (state[k] !== patch[k]) { (state as any)[k] = patch[k]; pending.add(k) }
   if (first) queueMicrotask(() => { const c = pending!; pending = null; if (c.size) subs.forEach((f) => f(c)) })
 }
-export const tr = (v: T2) => v[state.lang]
-export const num = (v: number, d = 0) => v.toLocaleString(state.lang ? 'en-US' : 'es-MX', { minimumFractionDigits: d, maximumFractionDigits: d })
-const M = [['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'], ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']]
-export const monthOf = (t: number) => { const d = new Date(Date.UTC(Math.floor(t), 0, 1) + (t % 1) * 365.25 * 864e5); return [M[state.lang][d.getUTCMonth()], d.getUTCFullYear()] as const }
-export const dateText = (iso: string) => { const [y, m, d] = iso.split('-').map(Number); return state.lang ? `${d} ${M[1][m - 1]} ${y}` : `${d} de ${M[0][m - 1]} de ${y}` }
-export const dateShort = (iso: string) => { const [y, m, d] = iso.split('-').map(Number); return `${d} ${M[state.lang][m - 1].slice(0, 3)} ${y}` }
-export const PHASES: { id: string; color: string; name: T2 }[] = [
-  { id: 'trazo', color: '#f3ead6', name: ['Trazo proyectado', 'Planned route'] }, { id: 'desmonte', color: '#d0702c', name: ['Desmonte y derecho de vía', 'Clearing, right of way'] }, { id: 'terraplen', color: '#e3b95c', name: ['Terraplén, pilotes y viaducto', 'Embankment, piles, viaduct'] },
-  { id: 'via', color: '#7d8fa3', name: ['Vía férrea y balasto', 'Track and ballast'] }, { id: 'operacion', color: '#19a59b', name: ['Operación comercial', 'In service'] } ]
+export const num = (v: number, d = 0) => fmtNum(v, d, state.lang)
+export const monthName = (m: number) => t(`month.${m}`, undefined, state.lang)
+export const monthShortName = (m: number) => t(`monthShort.${m}`, undefined, state.lang)
+export const monthOf = (tt: number) => {
+  const d = new Date(Date.UTC(Math.floor(tt), 0, 1) + (tt % 1) * 365.25 * 864e5)
+  return [monthName(d.getUTCMonth()), d.getUTCFullYear(), monthShortName(d.getUTCMonth())] as const
+}
+export const dateText = (iso: string) => {
+  const [y, m, d] = iso.split('-').map(Number)
+  return t('date.full', { day: d, month: monthName(m - 1), year: y }, state.lang)
+}
+export const dateShort = (iso: string) => {
+  const [y, m, d] = iso.split('-').map(Number)
+  return t('date.short', { day: d, month: monthShortName(m - 1), year: y }, state.lang)
+}
+export const PHASES: { id: string; color: string; nameKey: string }[] = [
+  { id: 'trazo', color: '#f3ead6', nameKey: 'phase.trazo' },
+  { id: 'desmonte', color: '#d0702c', nameKey: 'phase.desmonte' },
+  { id: 'terraplen', color: '#e3b95c', nameKey: 'phase.terraplen' },
+  { id: 'via', color: '#7d8fa3', nameKey: 'phase.via' },
+  { id: 'operacion', color: '#19a59b', nameKey: 'phase.operacion' },
+]
 /** Kilometros en cada fase a la fecha t. */
 export function kmByPhase(d: Data, t: number) { const out = [0, 0, 0, 0, 0]; for (const p of d.paths) { const w = p.km / Math.ceil(p.n / 10); for (let i = 0; i < p.n; i += 10) { let f = 0; while (f < 4 && p.dates[i * 4 + f] <= t) f++; out[f] += w } } return out }

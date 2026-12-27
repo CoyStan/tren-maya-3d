@@ -8,15 +8,18 @@ import './style.css'
 import { CHAPTERS } from './data/content'
 import { heroOf, toGeo } from './data/heroes'
 import { C, T0, T1, clamp, isSmall, latOf, lngOf, loadData, set, state, subscribe, yearOf } from './core'
+import { normalizeLang, persistLang, syncDocumentMeta } from './i18n'
 import { LATEST, attach, createMap, imagery } from './map'
 import { Scene3D } from './three/scene'
 import { HOME, covered, fitZoom, mountUI, type View } from './ui/ui'
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
 async function start() {
+  syncDocumentMeta(state.lang)
+  if (normalizeLang(new URLSearchParams(location.search).get('lang'))) persistLang(state.lang, false)
   const data = await loadData(); await Promise.all(['16px TrenSerif', '16px TrenSans', '16px "Source Serif 4 Variable"'].map((f) => document.fonts.load(f)))
   const q = new URLSearchParams(location.hash.slice(1)), v = q.get('v')?.split(',').map(Number)
-  if (q.has('t')) state.t = clamp(+q.get('t')!, T0, T1); if (q.get('lang') === 'en') state.lang = 1; if (q.has('base')) state.base = q.get('base') as typeof state.base; if (q.has('panel')) state.panel = q.get('panel')!; if (q.has('tramo')) state.tramo = +q.get('tramo')!
+  if (q.has('t')) state.t = clamp(+q.get('t')!, T0, T1); if (q.has('base')) state.base = q.get('base') as typeof state.base; if (q.has('panel')) state.panel = q.get('panel')!; if (q.has('tramo')) state.tramo = +q.get('tramo')!
   for (const k of q.get('capas')?.split(',') ?? []) if (k in state.layers) state.layers[k as keyof typeof state.layers] = true
   const view = v?.length === 5 ? { center: [v[0], v[1]] as [number, number], zoom: v[2], pitch: v[3], bearing: v[4] } : HOME(), map = createMap(document.getElementById('map')!, data, view), scene = new Scene3D(data)
   await new Promise<void>((r) => map.once('style.load', () => r())); attach(map, scene)
