@@ -1,6 +1,7 @@
 import { addProtocol, AttributionControl, Map as MlMap, NavigationControl, ScaleControl, setWorkerUrl, type LayerSpecification, type StyleSpecification } from 'maplibre-gl'
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
 import { isSmall, latOf, lngOf, mx, my, smooth, state, subscribe, yearOf, type Data } from './core'
+import { t } from './i18n'
 import { HEROES, graded } from './data/heroes'
 import { CAPTURES, type Shot } from './data/captures'
 import { CLOUDLESS } from './data/cloudless'
@@ -66,7 +67,19 @@ const SERIF = ['TrenSerif'], SANS = ['TrenSans']
 function style(data: Data): StyleSpecification {
   const routes = { type: 'FeatureCollection' as const, features: data.paths.map((p) => ({ type: 'Feature' as const, properties: { id: p.id }, geometry: { type: 'LineString' as const, coordinates: Array.from({ length: Math.ceil(p.n / 6) }, (_, i) => { const j = Math.min(p.n - 1, i * 6); return [p.x[j] * 360 - 180, (Math.atan(Math.exp(Math.PI * (1 - 2 * p.y[j]))) * 360) / Math.PI - 90] }) } })) }
   const stations = { type: 'FeatureCollection' as const, features: data.stations.map((s) => ({ type: 'Feature' as const, properties: { id: s.id, name: s.name.replace(' (Champotón)', ''), big: s.kind === 'estacion' ? 1 : 0, open: yearOf(s.open), rank: ['palenque', 'merida-teya', 'cancun-aeropuerto', 'tulum', 'campeche', 'chetumal-aeropuerto', 'chichen-itza', 'xpujil', 'escarcega', 'playa-del-carmen', 'valladolid', 'felipe-carrillo-puerto'].includes(s.id) ? 0 : s.kind === 'estacion' ? 1 : 2 }, geometry: { type: 'Point' as const, coordinates: [s.lng, s.lat] } })) }
-  const seas = { type: 'FeatureCollection' as const, features: [['Golfo de México', 'Gulf of Mexico', -91.4, 20.9], ['Mar Caribe', 'Caribbean Sea', -86.25, 19.35]].map(([es, en, x, y]) => ({ type: 'Feature' as const, properties: { es, en }, geometry: { type: 'Point' as const, coordinates: [x as number, y as number] } })) }
+  const seas = {
+    type: 'FeatureCollection' as const,
+    features: ([['gulf', -91.4, 20.9], ['caribbean', -86.25, 19.35]] as const).map(([id, x, y]) => ({
+      type: 'Feature' as const,
+      properties: {
+        es: t(`sea.${id}`, undefined, 'es'),
+        yua: t(`sea.${id}`, undefined, 'yua'),
+        en: t(`sea.${id}`, undefined, 'en'),
+        pt: t(`sea.${id}`, undefined, 'pt'),
+      },
+      geometry: { type: 'Point' as const, coordinates: [x, y] },
+    })),
+  }
   const parks = { type: 'FeatureCollection' as const, features: data.anp.features.map((f) => ({ type: 'Feature' as const, properties: { name: f.properties!.name }, geometry: { type: 'Point' as const, coordinates: [f.properties!.lng, f.properties!.lat] } })) }
   const open = ['<=', ['get', 'open'], ['global-state', 't']] as any
   return {
@@ -94,7 +107,7 @@ function style(data: Data): StyleSpecification {
       { id: 'ruta-guia', type: 'line', source: 'routes', maxzoom: 11, layout: { visibility: 'none' }, paint: { 'line-color': '#fffaf0', 'line-width': 1.4, 'line-dasharray': [3, 2], 'line-opacity': ['interpolate', ['linear'], ['zoom'], 9.5, .85, 11, 0] } },
       { id: 'ruta-toque', type: 'line', source: 'routes', paint: { 'line-color': '#000', 'line-opacity': 0, 'line-width': 22 } },
       { id: 'estacion-punto', type: 'circle', source: 'stations', paint: { 'circle-pitch-alignment': 'map', 'circle-radius': ['interpolate', ['linear'], ['zoom'], 6, ['case', ['==', ['get', 'rank'], 0], 4, 2.6], 11, 6.5, 14, 0], 'circle-color': ['case', open, '#fffaf0', '#6b6252'], 'circle-stroke-color': ['case', open, '#0b6a66', '#efe4cb'], 'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 6, 1.6, 12, 2.6, 14, 0] } },
-      { id: 'mares', type: 'symbol', source: 'seas', maxzoom: 9, layout: { 'text-field': ['get', 'es'], 'text-font': SERIF, 'text-size': 17, 'text-letter-spacing': .22 }, paint: { 'text-color': '#d9ecee', 'text-opacity': .75 } },
+      { id: 'mares', type: 'symbol', source: 'seas', maxzoom: 9, layout: { 'text-field': ['get', state.lang], 'text-font': SERIF, 'text-size': 17, 'text-letter-spacing': .22 }, paint: { 'text-color': '#d9ecee', 'text-opacity': .75 } },
       { id: 'anp-nombre', type: 'symbol', source: 'parks', minzoom: 7, layout: { visibility: 'none', 'text-field': ['get', 'name'], 'text-font': SERIF, 'text-size': 13, 'text-max-width': 9 }, paint: { 'text-color': '#e5ffe2', 'text-halo-color': '#143524', 'text-halo-width': 1.4 } },
       { id: 'cenote-nombre', type: 'symbol', source: 'cenotes', minzoom: 12.5, layout: { visibility: 'none', 'text-field': ['get', 'name'], 'text-font': SANS, 'text-size': 11, 'text-offset': [0, 1.1], 'text-anchor': 'top' }, paint: { 'text-color': '#e4ffff', 'text-halo-color': '#0b3440', 'text-halo-width': 1.3 } },
       { id: 'estacion-nombre', type: 'symbol', source: 'stations', layout: { 'symbol-sort-key': ['get', 'rank'], 'text-field': ['get', 'name'], 'text-font': SERIF, 'text-size': ['interpolate', ['linear'], ['zoom'], 6, ['case', ['==', ['get', 'rank'], 0], 14.5, 11.5], 12, 17], 'text-variable-anchor': ['top-left', 'bottom-left', 'top-right', 'left', 'right'], 'text-radial-offset': ['interpolate', ['linear'], ['zoom'], 6, .55, 13, 1.1, 15, 3.4], 'text-padding': 5, 'text-justify': 'auto' }, paint: { 'text-color': '#fffaf0', 'text-halo-color': 'rgba(24,20,12,.82)', 'text-halo-width': 1.5, 'text-opacity': ['step', ['zoom'], ['case', ['==', ['get', 'rank'], 0], 1, 0], 7.4, ['case', ['<', ['get', 'rank'], 2], 1, 0], 8.4, 1, 16.6, 0] } },
@@ -120,7 +133,7 @@ export function attach(map: MlMap, scene: Scene3D) {
     const clean = () => { const keep = shown ? imagery(shown)?.id : ''; WAYBACK.forEach((x) => { if ('wb' + x.id !== keep) vis('wb' + x.id, false) }); for (const id of extra) if (id !== keep) { map.removeLayer(id); map.removeSource(id); extra.delete(id) } }; if (w && prev) timer = window.setTimeout(clean, 1600); else clean() // la version previa permanece debajo mientras llegan las teselas nuevas
   }
   const layers = () => { vis('gfw', state.layers.gfw); for (const l of ['anp-fill', 'anp-line', 'anp-nombre']) vis(l, state.layers.anp); for (const l of ['karst-fill', 'karst-line', 'cenotes', 'cenote-nombre']) vis(l, state.layers.karst) }
-  const seas = () => map.setLayoutProperty('mares', 'text-field', ['get', state.lang ? 'en' : 'es'])
+  const seas = () => map.setLayoutProperty('mares', 'text-field', ['get', state.lang])
   let lastT = -1; subscribe((c) => {
     if (c.has('t') || c.has('base') || c.has('compare')) base(); if (c.has('layers')) layers(); if (c.has('gfwYear')) (map.getSource('gfw') as any).setTiles([gfwUrl()])
     if (c.has('t')) { const cut = data(state.t); if (cut !== lastT) { lastT = cut; map.setGlobalStateProperty('t', state.t) } }
