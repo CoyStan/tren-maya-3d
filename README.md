@@ -56,6 +56,7 @@ TypeScript y Vite, sin framework de interfaz ni servidor.
 | `src/map.ts` | MapLibre: imágenes, relieve, capas y comparador |
 | `src/three/` | Capa de Three.js: obra, estaciones, trenes y sombras |
 | `src/ui/` | Interfaz y gráficas |
+| `src/visit.ts` | En un teléfono: volver a abrir el mapa si pierde los gráficos, y cerrar con Atrás lo que está abierto |
 | `public/data/` | Datos procesados que usa el sitio |
 | `pipeline/` | Scripts que generan los datos y los modelos |
 

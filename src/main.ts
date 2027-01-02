@@ -5,6 +5,7 @@ import '@fontsource/ibm-plex-mono/400.css'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import { LngLat } from 'maplibre-gl'
 import './style.css'
+import { keepGraphics, lastVisit } from './visit'
 import { CHAPTERS } from './data/content'
 import { heroOf, toGeo } from './data/heroes'
 import { C, T0, T1, clamp, isSmall, latOf, lngOf, loadData, set, state, subscribe, yearOf } from './core'
@@ -15,10 +16,11 @@ import { HOME, covered, fitZoom, mountUI, type View } from './ui/ui'
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
 async function start() {
   const data = await loadData(); await Promise.all(['16px TrenSerif', '16px TrenSans', '16px "Source Serif 4 Variable"'].map((f) => document.fonts.load(f)))
-  const q = new URLSearchParams(location.hash.slice(1)), v = q.get('v')?.split(',').map(Number)
+  const prev = lastVisit(), q = new URLSearchParams(prev ? '' : location.hash.slice(1)), v = q.get('v')?.split(',').map(Number)
+  if (prev) Object.assign(state, prev.state, { follow: false }) // el telefono le quito los graficos: vuelve como estaba, no como dice el enlace
   if (q.has('t')) state.t = clamp(+q.get('t')!, T0, T1); if (q.get('lang') === 'en') state.lang = 1; if (q.has('base')) state.base = q.get('base') as typeof state.base; if (q.has('panel')) state.panel = q.get('panel')!; if (q.has('tramo')) state.tramo = +q.get('tramo')!
   for (const k of q.get('capas')?.split(',') ?? []) if (k in state.layers) state.layers[k as keyof typeof state.layers] = true
-  const view = v?.length === 5 ? { center: [v[0], v[1]] as [number, number], zoom: v[2], pitch: v[3], bearing: v[4] } : HOME(), map = createMap(document.getElementById('map')!, data, view), scene = new Scene3D(data)
+  const view = prev?.view ?? (v?.length === 5 ? { center: [v[0], v[1]] as [number, number], zoom: v[2], pitch: v[3], bearing: v[4] } : HOME()), map = createMap(document.getElementById('map')!, data, view), scene = new Scene3D(data)
   await new Promise<void>((r) => map.once('style.load', () => r())); attach(map, scene)
 
   // --- camara de seguimiento: orbita alrededor del tren, con arrastre y rueda
@@ -54,13 +56,14 @@ async function start() {
     if (!away) arrived = true; else if (arrived || e.originalEvent) set({ hero: '' })
   })
   const chapter = (i: number, ms?: number) => { const c = CHAPTERS[i]; if (state.follow) follow(false); set({ chapter: i, hero: '', t: c.date, playing: false, base: 'sync', compare: null, panel: '', tramo: 0, layers: { ...state.layers, gfw: false, anp: !!c.layers?.includes('anp'), karst: !!c.layers?.includes('karst') } }); fly(c.cam, ms) }
-  const ui = mountUI(data, map, scene, { fly, chapter: (i) => chapter(i), follow, focus, settle }); if (isSmall()) map.jumpTo({ ...(v?.length === 5 ? {} : HOME()), padding: pad() })
+  const ui = mountUI(data, map, scene, { fly, chapter: (i) => chapter(i), follow, focus, settle }, prev?.open); keepGraphics(map, ui.open); if (prev) map.jumpTo(prev.view); else if (isSmall()) map.jumpTo({ ...(v?.length === 5 ? {} : HOME()), padding: pad() })
   subscribe((c) => { if (c.has('panel') && innerWidth > 1000 && !state.follow) map.easeTo({ padding: pad(), duration: calm ? 0 : 700 }) }); if (state.panel && innerWidth > 1000) map.jumpTo({ padding: pad() })
   if (isSmall()) { const tidy = () => { const a = document.querySelector('.maplibregl-ctrl-attrib.maplibregl-compact'); if (a) { a.classList.remove('maplibregl-compact-show'); map.off('sourcedata', tidy) } }; map.on('sourcedata', tidy); tidy() } // la atribucion arranca plegada en su boton
   if (q.has('cap')) { ui.startStory(clamp(+q.get('cap')! - 1, 0, CHAPTERS.length - 1)); if (q.has('t')) set({ t: +q.get('t')! }) }
   if (q.has('cmp')) { const [a, b] = q.get('cmp')!.split(','); set({ compare: { before: imagery(a ?? '') ? a : '2019-12-12', after: imagery(b ?? '') ? b : LATEST } }) }
   if (q.has('modelo')) { ui.closeCover(); focus(q.get('modelo')!, 1) }
   if (q.has('tren')) follow(true, false, q.get('tren')!.split(',').map(Number) as [number, number])
+  if (prev?.state.follow) follow(true, false, prev.view.center)
 
   let last = performance.now(), acc = 0
   const loop = (now: number) => {
