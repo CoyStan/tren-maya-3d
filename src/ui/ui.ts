@@ -6,6 +6,7 @@ import { CAPTURES, CATALOG } from '../data/captures'
 import { CLOUDLESS } from '../data/cloudless'
 import { Before, LATEST, WAYBACK, captureDates, evidence, isShot, isYear, releaseAt, shotOf } from '../map'
 import type { Scene3D } from '../three/scene'
+import { closeWithBack, type Open } from '../visit'
 import { accounts, link, sumYears, trees, yearBars } from './charts'
 
 const $ = <E extends HTMLElement = HTMLElement>(q: string) => document.querySelector<E>(q)!
@@ -17,7 +18,7 @@ const LOSS_CAVEAT = () => L('Pérdida de cobertura arbórea mapeada por cualquie
 export interface View { center: [number, number]; zoom: number; pitch: number; bearing: number; fit?: boolean }
 export interface Actions { settle: () => void; fly: (c: View) => void; chapter: (i: number) => void; follow: (on: boolean, next?: boolean, at?: [number, number], pick?: number) => void; focus: (id: string) => void }
 
-export function mountUI(d: Data, map: MlMap, scene: Scene3D, act: Actions) {
+export function mountUI(d: Data, map: MlMap, scene: Scene3D, act: Actions, prev?: Open) {
   const before = new Before(map, $('#before')); let split = .5, band = '100', lossTramo = 0, station: Station | null = null, site = '', layersOpen = !isSmall() && innerWidth > 900, storyOpen = false, introOpen = !location.hash
   // Telefono: una sola hoja abierta a la vez. Plegadas, el recorrido y las fichas quedan en una barra sobre la linea de tiempo.
   let storyFull = false, infoOpen = false, tlOpen = false
@@ -212,6 +213,12 @@ export function mountUI(d: Data, map: MlMap, scene: Scene3D, act: Actions) {
     else if ('step' in D && state.compare) { const [side, n] = D.step!.split(':') as ['before' | 'after', string], all = options(state.compare[side]), o = all[all.findIndex((x) => x.v === state.compare![side]) + +n]; if (o) set({ compare: { ...state.compare, [side]: o.v } }) }
     else if ('mode' in D) { if (D.mode === 's2') { if (!annual()) openYears() } else if (annual()) { if (site) openSite(site); else if (map.getZoom() < 11) openSite(nearest().id); else set({ compare: { before: '2019-12-12', after: LATEST } }) } }
   })
+  // Atras cierra lo ultimo que se abrio, como si se tocara su boton. En telefono, una hoja desplegada primero se pliega. Se revisa en cada cuadro, cuando la interfaz ya quedo como va
+  const press = (q: string) => closeWithBack(() => document.querySelector<HTMLElement>(q)?.click())
+  const steps: [() => unknown, (open: boolean) => void][] = [
+    [() => state.follow, press('#chase [data-follow]')], [() => state.compare, press('#compare > [data-cmp]')], [() => storyOpen, press('#top [data-panel=recorrido]')],
+    [() => state.panel, press('#mini [data-drop], #sheet:not([hidden]) [data-close]')], [() => state.hero, press('#mini [data-drop], #caption [data-close-hero]')],
+    [() => isSmall() && (storyFull || infoOpen || tlOpen || layersOpen), closeWithBack(() => { fold(); panes() })] ]
   // Safari de iOS solo mueve un range desde su pulgar: con el dedo, la posicion se lee directamente de la pista
   let slid: HTMLInputElement | null = null
   const slide = (e: PointerEvent) => { const r = slid!.getBoundingClientRect(), u = clamp((e.clientX - r.left) / r.width, 0, 1); if (slid!.id === 'scrub') set({ t: T0 + u * (T1 - T0), playing: false }); else { slid!.value = String(u * 100); (slid!.closest('.duo') as HTMLElement).style.setProperty('--p', u * 100 + '%') } }
@@ -233,7 +240,8 @@ export function mountUI(d: Data, map: MlMap, scene: Scene3D, act: Actions) {
   addEventListener('resize', () => { drawLanes(); if (state.compare) place(); if (isSmall()) { shape += ' '; dock() } }); SMALL.addEventListener('change', () => { fold(); layersOpen = !isSmall(); all() })
   subscribe((c) => { if (['panel', 'tramo', 'hero', 'follow'].some((k) => c.has(k as keyof typeof state))) infoOpen = false; if (c.has('lang')) return all(); if (c.has('t')) tick(); if (c.has('playing') || c.has('speed')) play(); if (c.has('compare')) { compare(); story() } if (c.has('compare') || c.has('layers') || c.has('gfwYear') || c.has('base') || c.has('follow')) layers(); if (c.has('follow')) { follow(); story() } if (c.has('panel') || c.has('tramo')) { sheet(); header() } else if (c.has('compare') && state.panel === 'evidencia') sheet(); if (c.has('hero')) caption(); if (isSmall() && ['panel', 'tramo', 'hero', 'follow', 'compare'].some((k) => c.has(k as keyof typeof state))) panes() })
   const q = new URLSearchParams(location.hash.slice(1)); if (q.has('cap')) { storyOpen = true; layersOpen = !isSmall() } if (q.has('sitio')) site = q.get('sitio')!; if (isSmall()) layersOpen = false
-  all(); return { frame: chaseInfo, startStory, closeCover: () => { introOpen = false; intro(); panes() } }
+  if (prev) { ({ introOpen, storyOpen, site } = prev); station = d.stations.find((s) => s.id === prev.station) ?? null }
+  all(); return { frame: () => { chaseInfo(); for (const [open, back] of steps) back(!!open()) }, open: (): Open => ({ introOpen, storyOpen, site, station: station?.id }), startStory, closeCover: () => { introOpen = false; intro(); panes() } }
 }
 /** Todo el circuito (5.2 grados de longitud) dentro del ancho o del alto libre. */
 export const fitZoom = () => Math.log2(Math.min((innerWidth - 40) / 5.6, (innerHeight - 200) / 4.6) * 360 / 512)
